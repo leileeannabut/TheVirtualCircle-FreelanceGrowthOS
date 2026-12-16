@@ -1,0 +1,14 @@
+{
+  "name": "The Virtual Circle",
+  "short_name": "Virtual Circle",
+  "description": "The all-in-one growth engine for virtual assistants.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#0D1B2A",
+  "theme_color": "#0D1B2A",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/brand/tvc-icon.png", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
