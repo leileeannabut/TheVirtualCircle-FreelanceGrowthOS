@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* The Virtual Circle brand: deep navy + warm gold on a crisp off-white canvas. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "League Spartan Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-navy-50: #eef1f6;
+  --color-navy-700: #2a3a55;
+  --color-navy-800: #1b263b;
+  --color-navy-900: #0d1b2a;
+  --color-brand-50: #fbf6ec;
+  --color-brand-100: #f5ead3;
+  --color-brand-200: #ebd5a8;
+  --color-brand-300: #e0a96d;
+  --color-brand-500: #c5a059;
+  --color-brand-600: #a07e3b; /* borders and focus rings: 3.7:1 on white */
+  --color-brand-700: #7d6128; /* gold as text on light surfaces: 5.7:1 */
+  --color-brand-800: #5f4a1f;
+}
+
+/* Platform surfaces only (class "tvc"); white-label storefronts keep the VA's own type. */
+.tvc :is(h1, h2, h3) { font-family: var(--font-display); letter-spacing: -0.01em; }
+
+:root {
+  --accent: #0d1b2a;
+  --accent-fg: #ffffff;
+  --accent-text: #0d1b2a; /* accent darkened to 4.5:1 on white when needed */
+}
+
+html { -webkit-font-smoothing: antialiased; }
+
+dialog[open] { animation: dialog-in 160ms ease-out; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
