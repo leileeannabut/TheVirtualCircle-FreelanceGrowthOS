@@ -43,6 +43,9 @@ With your own domain, add both `thevirtualcircle.com` and `app.thevirtualcircle.
 - Supabase → Authentication → URL configuration: add `https://<app host>/auth/callback`.
 - Stripe → Webhooks: point an endpoint at `https://<app host>/api/webhooks/stripe`.
 
+- **Sign in with The Virtual Circle** (`lib/portal-login.ts`): apply migration `0005_portal_login.sql`. If this app is not
+  at `the-virtual-circle.<account>.workers.dev`, set `GROWTH_OS_URL` on the LMS Worker to `https://<app host>`.
+
 ## Local check
 ```bash
 npm run cf:preview    # builds and serves the Worker at http://localhost:8787

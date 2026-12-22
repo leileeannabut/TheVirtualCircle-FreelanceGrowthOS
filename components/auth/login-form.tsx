@@ -27,6 +27,9 @@ export function LoginForm({ next, referral, signup }: { next: string; referral: 
           Continue with Google
         </Button>
       </form>
+      <a href="/auth/portal" className="flex h-10 w-full items-center justify-center rounded-full border border-neutral-300 bg-white px-4 text-sm font-medium transition hover:bg-neutral-50">
+        Sign in with The Virtual Circle
+      </a>
       <div className="flex items-center gap-3 text-xs text-neutral-500"><span className="h-px flex-1 bg-neutral-200" />or<span className="h-px flex-1 bg-neutral-200" /></div>
       <form action={action} className="space-y-3">
         <input type="hidden" name="next" value={next} />
