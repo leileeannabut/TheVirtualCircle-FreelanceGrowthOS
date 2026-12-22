@@ -40,12 +40,12 @@ export default function HomePage() {
   const signup = appUrl("/signup");
   return (
     <div className="tvc bg-white text-neutral-900">
-      <header className="flex h-16 items-center justify-between px-6 lg:px-12 2xl:px-20">
-        <Logo className="h-8" />
-        <nav className="flex items-center gap-1 text-sm sm:gap-2">
+      <header className="flex h-16 items-center justify-between px-4 max-[359px]:px-2 sm:px-6 lg:px-12 2xl:px-20">
+        <Logo className="h-6 sm:h-8" />
+        <nav className="flex items-center gap-1 text-sm max-[359px]:text-xs sm:gap-2">
           <a href="#pricing" className="hidden rounded-full px-4 py-2 text-neutral-600 hover:bg-neutral-100 sm:block">Pricing</a>
           <a href={appUrl("/login")} className="rounded-full px-2 py-2 whitespace-nowrap text-neutral-600 hover:bg-neutral-100 sm:px-4">Log in</a>
-          <a href={signup} className="rounded-full bg-navy-900 px-4 py-2 font-medium whitespace-nowrap text-white hover:bg-navy-800">Get started</a>
+          <a href={signup} className="rounded-full bg-navy-900 px-3 py-2 font-medium whitespace-nowrap sm:px-4 text-white hover:bg-navy-800">Get started</a>
         </nav>
       </header>
 
