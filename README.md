@@ -15,7 +15,7 @@ All-in-one growth engine for virtual assistants: a white-label storefront, a lea
 ```bash
 cp .env.example .env.local        # fill in Supabase + Stripe keys
 npm install
-supabase db push                  # or apply migrations 0001 → 0004 in order with psql
+supabase db push                  # or apply every file in supabase/migrations in order with psql
 npm run stripe:setup              # creates Stripe products/prices/portal config, fills stripe_prices; prints 2 env vars
 npm run dev                       # http://localhost:3000/<slug>, http://app.localhost:3000/dashboard
 ```

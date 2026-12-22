@@ -138,7 +138,7 @@ function BookingPanel({ storefrontId, displayName, durationMin, packages, packag
             <CheckCircle2 className="mx-auto size-12 text-[var(--accent-text)]" aria-hidden />
             <h3 className="mt-4 text-xl font-semibold">You&apos;re booked!</h3>
             <p className="mt-2 text-neutral-600">
-              {formatSlot(state.startsAt, visitorTz)}. A calendar invite is on its way to your inbox.
+              {formatSlot(state.startsAt, visitorTz)}. Please add it to your calendar; {displayName} has your details.
             </p>
             <Button variant="accent" className="mt-6" onClick={onClose}>Done</Button>
           </div>

@@ -53,12 +53,13 @@ export async function POST(req: NextRequest) {
 async function handleEvent(admin: Admin, event: Stripe.Event) {
   switch (event.type) {
     case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded": // delayed methods (bank debits) are paid only now
       return onCheckoutCompleted(admin, event.data.object);
 
     case "customer.subscription.created":
     case "customer.subscription.updated":
     case "customer.subscription.deleted":
-      return syncSubscription(admin, event.data.object);
+      return syncSubscription(admin, event.data.object.id);
 
     case "invoice.paid":
       return onInvoicePaid(admin, event.data.object);
@@ -75,7 +76,8 @@ async function onCheckoutCompleted(admin: Admin, session: Stripe.Checkout.Sessio
   const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
 
   if (customerId) {
-    await admin.from("workspaces").update({ stripe_customer_id: customerId }).eq("id", workspaceId).is("stripe_customer_id", null);
+    const { error } = await admin.from("workspaces").update({ stripe_customer_id: customerId }).eq("id", workspaceId).is("stripe_customer_id", null);
+    if (error) throw new Error(`save customer: ${error.message}`);
   }
 
   if (session.mode === "payment" && session.metadata?.kind === "credit_topup") {
@@ -94,7 +96,9 @@ async function onCheckoutCompleted(admin: Admin, session: Stripe.Checkout.Sessio
 }
 
 // ── customer.subscription.* ──────────────────────────────────────────────────
-async function syncSubscription(admin: Admin, sub: Stripe.Subscription) {
+// Stripe does not promise the order of events, so the event only says WHICH subscription changed: its state is read from Stripe.
+async function syncSubscription(admin: Admin, subscriptionId: string): Promise<Stripe.Subscription> {
+  const sub = await stripe.subscriptions.retrieve(subscriptionId);
   const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   const workspaceId = await workspaceForCustomer(admin, customerId, sub.metadata?.workspace_id);
 
@@ -125,7 +129,14 @@ async function syncSubscription(admin: Admin, sub: Stripe.Subscription) {
 
   // Denormalised entitlement cache. Everything gated (badge, custom domain, storefront visibility,
   // campaign/contract limits, Connect fee) reads these two columns.
-  await admin.from("workspaces").update({ plan_tier: tier, subscription_status: sub.status }).eq("id", workspaceId);
+  // A subscription that ended (or never started) must not switch off a workspace that has another one running.
+  if (!isRunning(sub.status)) {
+    const { data: others, error: othersErr } = await admin.from("subscriptions").select("id, status").eq("workspace_id", workspaceId).neq("id", sub.id);
+    if (othersErr) throw new Error(`read subscriptions: ${othersErr.message}`);
+    if ((others ?? []).some((o) => isRunning(o.status as string))) return sub;
+  }
+  const { error: wsErr } = await admin.from("workspaces").update({ plan_tier: tier, subscription_status: sub.status }).eq("id", workspaceId);
+  if (wsErr) throw new Error(`update workspace: ${wsErr.message}`); // Stripe tries again
 
   // Mid-cycle UPGRADE: grant the pro-rated quota difference immediately instead of waiting for the
   // next period. Downgrades take effect when the next period opens.
@@ -135,6 +146,7 @@ async function syncSubscription(admin: Admin, sub: Stripe.Subscription) {
     });
     if (upErr) throw new Error(`grant_upgrade_delta: ${upErr.message}`);
   }
+  return sub;
 }
 
 // ── invoice.paid → open a new monthly usage window + schedule weekly credit drips ──
@@ -144,8 +156,7 @@ async function onInvoicePaid(admin: Admin, invoice: Stripe.Invoice) {
   // Only cycle starts open a period; proration invoices (subscription_update) do not.
   if (invoice.billing_reason !== "subscription_create" && invoice.billing_reason !== "subscription_cycle") return;
 
-  const subscription = typeof subRef === "string" ? await stripe.subscriptions.retrieve(subRef) : subRef;
-  await syncSubscription(admin, subscription); // ensure tier/status are current before granting credits
+  const subscription = await syncSubscription(admin, typeof subRef === "string" ? subRef : subRef.id); // ensure tier/status are current before granting credits
 
   const item = subscription.items.data[0]!;
   const { tier, interval } = await resolvePrice(admin, item.price.id);
@@ -168,7 +179,8 @@ async function workspaceForCustomer(admin: Admin, customerId: string, metadataWo
   const { data } = await admin.from("workspaces").select("id").eq("stripe_customer_id", customerId).maybeSingle();
   if (data) return data.id as string;
   if (metadataWorkspaceId) {
-    await admin.from("workspaces").update({ stripe_customer_id: customerId }).eq("id", metadataWorkspaceId);
+    const { error } = await admin.from("workspaces").update({ stripe_customer_id: customerId }).eq("id", metadataWorkspaceId);
+    if (error) throw new Error(`save customer: ${error.message}`);
     return metadataWorkspaceId;
   }
   throw new Error(`no workspace for customer ${customerId}`);
@@ -180,6 +192,8 @@ async function resolvePrice(admin: Admin, priceId: string): Promise<{ tier: Plan
   if (error || !data?.tier || !data.interval) throw new Error(`unknown subscription price ${priceId}`);
   return { tier: data.tier as PlanTier, interval: data.interval as "month" | "year" };
 }
+
+const isRunning = (status: string) => status === "active" || status === "trialing" || status === "past_due";
 
 const TIER_RANK: Record<PlanTier, number> = { starter: 0, growth: 1, agency: 2 };
 function isUpgrade(from: PlanTier, to: PlanTier) {

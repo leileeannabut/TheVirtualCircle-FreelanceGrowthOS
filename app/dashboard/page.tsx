@@ -8,6 +8,7 @@ import { CreditBalanceCard } from "@/components/dashboard/credit-balance-card";
 import { UsageMeters } from "@/components/dashboard/usage-meters";
 import { PipelineFunnel } from "@/components/dashboard/pipeline-funnel";
 import { ViewsSparkline } from "@/components/dashboard/views-sparkline";
+import { LocalTime } from "@/components/dashboard/local-time";
 import { ActiveContracts } from "@/components/dashboard/active-contracts";
 
 export const metadata: Metadata = { title: "Overview · The Virtual Circle" };
@@ -22,6 +23,11 @@ export default async function DashboardPage({ searchParams }: Props) {
   const { data: storefront } = await supabase
     .from("storefronts").select("slug, is_published").eq("workspace_id", workspace.id)
     .order("created_at").limit(1).maybeSingle();
+
+  const { data: calls } = await supabase
+    .from("bookings").select("id, invitee_name, invitee_email, invitee_company, notes, starts_at")
+    .eq("workspace_id", workspace.id).eq("status", "confirmed").gte("starts_at", new Date().toISOString())
+    .order("starts_at").limit(20);
 
   const totalLeads = Object.values(data.pipeline).reduce((a, b) => a + (b ?? 0), 0);
   const contacted = totalLeads - (data.pipeline.new ?? 0);
@@ -66,6 +72,24 @@ export default async function DashboardPage({ searchParams }: Props) {
         <StatCard title="Upcoming discovery calls" value={formatNumber(data.upcoming_bookings)} icon={CalendarCheck} hint="booked via your storefront" />
         <StatCard title="Deals won" value={formatNumber(data.pipeline.closed_won ?? 0)} icon={CheckCircle2} hint="all time" />
       </section>
+
+      {!!calls?.length && (
+        <section aria-label="Upcoming discovery calls" className="rounded-xl border border-neutral-200 bg-white p-5">
+          <h2 className="font-semibold">Upcoming discovery calls</h2>
+          <ul className="mt-3 divide-y divide-neutral-100 text-sm">
+            {calls.map((c) => (
+              <li key={c.id} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
+                <div className="min-w-0">
+                  <div className="font-medium">{c.invitee_name}{c.invitee_company ? `, ${c.invitee_company}` : ""}</div>
+                  <a href={`mailto:${c.invitee_email}`} className="break-all text-neutral-600 underline">{c.invitee_email}</a>
+                  {c.notes && <p className="mt-1 break-words text-neutral-500">{c.notes}</p>}
+                </div>
+                <LocalTime iso={c.starts_at} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="grid gap-4 lg:grid-cols-3">
         <CreditBalanceCard credits={data.credits} usage={data.usage} drips={data.drips} />

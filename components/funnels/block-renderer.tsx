@@ -121,7 +121,7 @@ function BlockView({ block: b, ctx }: { block: Block; ctx: RenderContext }) {
            className="inline-flex h-12 items-center gap-2 rounded-full bg-[var(--accent)] px-8 font-medium text-[var(--accent-fg)] hover:opacity-90">
           <Download className="size-4" aria-hidden /> {b.label}
         </a>
-      ) : <p className="text-sm text-neutral-500">Your download link has been emailed to you.</p>;
+      ) : <p className="text-sm text-neutral-500">Your download isn&apos;t ready yet. We have your details and will be in touch.</p>;
   }
 }
 
