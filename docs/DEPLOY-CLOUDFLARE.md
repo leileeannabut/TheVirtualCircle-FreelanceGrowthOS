@@ -9,8 +9,8 @@ You still get the Pages experience: connect the GitHub repository once and every
 1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository**.
 2. Pick `leileeannabut/TheVirtualCircle-FreelanceGrowthOS`, branch `main`.
 3. Settings:
-   - Project name: `the-virtual-circle` (must match `name` in `wrangler.jsonc`)
-   - Build command: `npx opennextjs-cloudflare build`
+   - Project name: `thevirtualcircle-freelancegrowthos` (must match `name` and `service` in `wrangler.jsonc`)
+   - Build command: `npx opennextjs-cloudflare build` (if it is left empty, the deploy makes the build itself)
    - Deploy command: `npx wrangler deploy`
 4. Save and deploy.
 
@@ -20,7 +20,7 @@ Everything else is read at run time: set those under **Settings → Variables an
 
 | Variable | Where | Value |
 |---|---|---|
-| `NEXT_PUBLIC_ROOT_DOMAIN` | Build | Your address without `https://`, e.g. `the-virtual-circle.<account>.workers.dev` or `thevirtualcircle.com` |
+| `NEXT_PUBLIC_ROOT_DOMAIN` | Build | Your address without `https://`, e.g. `thevirtualcircle-freelancegrowthos.<account>.workers.dev` or `thevirtualcircle.com` |
 | `NEXT_PUBLIC_APP_HOST` | Build | Same value as the root domain on a `workers.dev` address (single-address mode). With your own domain: `app.thevirtualcircle.com` |
 | `NEXT_PUBLIC_SITE_URL` | Build | `https://` + the root domain |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Build **and** runtime | From Supabase → Project settings → API |
@@ -44,7 +44,7 @@ With your own domain, add both `thevirtualcircle.com` and `app.thevirtualcircle.
 - Stripe → Webhooks: point an endpoint at `https://<app host>/api/webhooks/stripe`.
 
 - **Sign in with The Virtual Circle** (`lib/portal-login.ts`): apply migration `0005_portal_login.sql`. If this app is not
-  at `the-virtual-circle.<account>.workers.dev`, set `GROWTH_OS_URL` on the LMS Worker to `https://<app host>`.
+  at `thevirtualcircle-freelancegrowthos.<account>.workers.dev`, set `GROWTH_OS_URL` on the LMS Worker to `https://<app host>`.
 
 ## Local check
 ```bash
