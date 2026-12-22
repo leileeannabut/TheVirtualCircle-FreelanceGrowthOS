@@ -52,6 +52,8 @@ npm run cf:preview    # builds and serves the Worker at http://localhost:8787
 ```
 
 ## Notes
+- Cloudflare builds with the Node version in `.node-version`. Its default (22.16) is too old for wrangler, which then
+  refuses to deploy. If the build log shows another version, remove a `NODE_VERSION` build variable.
 - No page cache is configured (`open-next.config.ts`), so storefront pages render on each request and
   edits appear at once. To cache them later, add an R2 or KV incremental cache (link in that file).
 - The adapter reports that support for the Node-mode routing file (`proxy.ts`) is experimental on
