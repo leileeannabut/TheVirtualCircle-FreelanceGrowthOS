@@ -122,6 +122,13 @@ export default function HomePage() {
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-10 text-sm text-neutral-600">
         <Logo className="h-6" />
         <p>© {new Date().getFullYear()} The Virtual Circle</p>
+        <nav aria-label="Our network" className="flex w-full flex-wrap gap-x-5 gap-y-2">
+          <span>Our network:</span>
+          <a href="https://lattivo.thevirtualcircle.workers.dev/" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-neutral-900">Lattivo (business systems for small companies)</a>
+          <a href="https://thevirtualcircle.pages.dev/" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-neutral-900">The Virtual Circle (VA community)</a>
+          <a href="https://thevirtualcirclelms.thevirtualcircle.workers.dev/" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-neutral-900">VA Bootcamp (training)</a>
+          <a href="https://bridge-desk.thevirtualcircle.workers.dev/" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-neutral-900">BridgeDesk (remote jobs and hiring)</a>
+        </nav>
       </footer>
     </div>
   );
