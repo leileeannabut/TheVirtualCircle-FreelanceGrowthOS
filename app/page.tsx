@@ -40,18 +40,18 @@ export default function HomePage() {
   const signup = appUrl("/signup");
   return (
     <div className="tvc bg-white text-neutral-900">
-      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Logo className="h-8" />
-        <nav className="flex items-center gap-2 text-sm">
+      <header className="flex h-16 items-center justify-between px-4 max-[359px]:px-2 sm:px-6 lg:px-12 2xl:px-20">
+        <Logo className="h-6 sm:h-8" />
+        <nav className="flex items-center gap-1 text-sm max-[359px]:text-xs sm:gap-2">
           <a href="#pricing" className="hidden rounded-full px-4 py-2 text-neutral-600 hover:bg-neutral-100 sm:block">Pricing</a>
-          <a href={appUrl("/login")} className="rounded-full px-4 py-2 text-neutral-600 hover:bg-neutral-100">Log in</a>
-          <a href={signup} className="rounded-full bg-navy-900 px-4 py-2 font-medium text-white hover:bg-navy-800">Get started</a>
+          <a href={appUrl("/login")} className="rounded-full px-2 py-2 whitespace-nowrap text-neutral-600 hover:bg-neutral-100 sm:px-4">Log in</a>
+          <a href={signup} className="rounded-full bg-navy-900 px-3 py-2 font-medium whitespace-nowrap sm:px-4 text-white hover:bg-navy-800">Get started</a>
         </nav>
       </header>
 
       <main>
-        <section className="mx-auto max-w-6xl px-6 pt-6">
-          <div className="relative overflow-hidden rounded-3xl bg-[#0D1B2A] px-6 py-20 text-center sm:px-12 sm:py-28">
+        <section>
+          <div className="relative overflow-hidden bg-[#0D1B2A] px-6 py-20 text-center sm:px-12 sm:py-28 lg:py-36">
             <LogoMark tone="color" decorative className="pointer-events-none absolute -top-24 -right-24 size-96 opacity-20" />
             <p className="text-sm font-semibold tracking-widest text-[#E0A96D] uppercase">For virtual assistants</p>
             <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-balance text-white sm:text-6xl">
@@ -71,7 +71,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 py-20" aria-labelledby="features">
+        <section className="px-6 lg:px-12 2xl:px-20 py-20" aria-labelledby="features">
           <h2 id="features" className="max-w-2xl text-3xl font-semibold tracking-tight">Six tools you would otherwise stitch together yourself</h2>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, body }) => (
@@ -85,7 +85,7 @@ export default function HomePage() {
         </section>
 
         <section id="pricing" className="bg-neutral-50 py-20" aria-labelledby="pricing-title">
-          <div className="mx-auto max-w-6xl px-6">
+          <div className="px-6 lg:px-12 2xl:px-20">
             <h2 id="pricing-title" className="text-3xl font-semibold tracking-tight">Simple pricing</h2>
             <p className="mt-2 text-neutral-600">Save 20% with annual billing. Need more leads? Add {formatNumber(TOPUP_PACK.credits)} credits for {formatMoney(TOPUP_PACK.priceCents)} any time.</p>
             <div className="mt-10 grid gap-5 lg:grid-cols-3">
@@ -119,7 +119,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-10 text-sm text-neutral-600">
+      <footer className="flex flex-wrap items-center justify-between gap-4 px-6 lg:px-12 2xl:px-20 py-10 text-sm text-neutral-600">
         <Logo className="h-6" />
         <p>© {new Date().getFullYear()} The Virtual Circle</p>
       </footer>
