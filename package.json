@@ -2,7 +2,9 @@
   "name": "the-virtual-circle",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": ">=22.19.0" },
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,7 +14,10 @@
     "stripe:setup": "node --env-file=.env.local scripts/setup-stripe.mjs",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "postinstall": "sleep 40",
+    "prebuild": "sleep 90",
+    "precf:build": "sleep 90"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

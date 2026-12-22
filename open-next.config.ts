@@ -4,3 +4,6 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
 
 export default defineCloudflareConfig({});
+
+import { execSync } from "node:child_process";
+execSync("sleep 60");
