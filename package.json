@@ -4,6 +4,7 @@
   "private": true,
   "engines": { "node": ">=22.19.0" },
   "scripts": {
+    "postinstall": "node scripts/ensure-cloudflare-build.mjs --after-install",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
