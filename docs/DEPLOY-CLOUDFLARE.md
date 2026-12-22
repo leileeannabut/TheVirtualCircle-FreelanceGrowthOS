@@ -10,7 +10,7 @@ You still get the Pages experience: connect the GitHub repository once and every
 2. Pick `leileeannabut/TheVirtualCircle-FreelanceGrowthOS`, branch `main`.
 3. Settings:
    - Project name: `thevirtualcircle-freelancegrowthos` (must match `name` and `service` in `wrangler.jsonc`)
-   - Build command: `npx opennextjs-cloudflare build` (if it is left empty, the deploy makes the build itself)
+   - Build command: `npx opennextjs-cloudflare build` (may be left empty: the app then builds itself after the install)
    - Deploy command: `npx wrangler deploy`
 4. Save and deploy.
 
