@@ -2,8 +2,15 @@
   // Cloudflare deployment (Workers + static assets, built with the OpenNext adapter).
   // Guide: docs/DEPLOY-CLOUDFLARE.md
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "the-virtual-circle",
+  // The Worker's name in Cloudflare. The service below must be the same name.
+  "name": "thevirtualcircle-freelancegrowthos",
   "main": ".open-next/worker.js",
+  // Makes .open-next/ when the build step before the deploy did not (a build command of "npm run build", or none).
+  "build": { "command": "node scripts/ensure-cloudflare-build.mjs" },
+  // Keeps the Worker under the 3 MB limit of Cloudflare's free plan.
+  "minify": true,
+  // Settings made in the Cloudflare dashboard stay when a new version is deployed.
+  "keep_vars": true,
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -12,7 +19,7 @@
   },
   "services": [
     // Self-reference used by the adapter; the service name must match "name" above.
-    { "binding": "WORKER_SELF_REFERENCE", "service": "the-virtual-circle" }
+    { "binding": "WORKER_SELF_REFERENCE", "service": "thevirtualcircle-freelancegrowthos" }
   ],
   "observability": { "enabled": true }
 }
