@@ -18,7 +18,7 @@ const FEATURES = [
   { icon: Users, title: "Lead engine", body: "Verified decision-maker contacts matched to your ideal client, released weekly so your pipeline stays steady." },
   { icon: Mail, title: "AI outreach", body: "Personalised email sequences written from your profile, sent from your own mailbox." },
   { icon: Workflow, title: "Funnels", body: "Lead-magnet and application funnels with qualification routing and A/B testing built in." },
-  { icon: FileSignature, title: "Contracts and e-sign", body: "Send a statement of work, collect a legally binding signature and take the deposit in one flow." },
+  { icon: FileSignature, title: "Contracts and e-\u2060sign", body: "Send a statement of work, collect a legally binding signature and take the deposit in one flow." },
   { icon: LayoutPanelTop, title: "Client portal", body: "Hours, deliverables, invoices and shared links in one place your clients can log in to." },
 ] as const;
 
@@ -30,7 +30,7 @@ function highlights(t: PlanTier) {
     `${formatNumber(p.leadCreditsMonthly)} lead credits a month`,
     `${formatNumber(p.emailsMonthly)} outreach emails a month`,
     p.activeCampaignsLimit ? `${p.activeCampaignsLimit} active campaign` : "Unlimited campaigns",
-    p.activeContractsLimit ? `${p.activeContractsLimit} active contracts with e-sign` : "Unlimited contracts with e-sign",
+    p.activeContractsLimit ? `${p.activeContractsLimit} active contracts with e-\u2060sign` : "Unlimited contracts with e-\u2060sign",
     p.storefrontsLimit > 1 ? `${p.storefrontsLimit} storefronts` : p.customDomain ? "Custom domain, no platform badge" : "Storefront on our domain",
     p.connectFeeBps ? `${(p.connectFeeBps / 100).toFixed(1)}% payment fee` : "0% platform payment fee",
   ];
@@ -72,13 +72,13 @@ export default function HomePage() {
         </section>
 
         <section className="px-6 lg:px-12 2xl:px-20 py-20" aria-labelledby="features">
-          <h2 id="features" className="max-w-2xl text-3xl font-semibold tracking-tight">Six tools you would otherwise stitch together yourself</h2>
+          <h2 id="features" className="max-w-4xl text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">Six tools you would otherwise stitch together yourself</h2>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, body }) => (
-              <div key={title} className="rounded-2xl border border-neutral-200 p-6">
-                <div className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon className="size-5" aria-hidden /></div>
-                <h3 className="mt-4 font-semibold">{title}</h3>
-                <p className="mt-1 text-sm text-neutral-600">{body}</p>
+              <div key={title} className="rounded-2xl border border-neutral-200 p-6 lg:p-8">
+                <div className="grid size-14 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon className="size-7" aria-hidden /></div>
+                <h3 className="mt-5 text-2xl font-bold lg:text-3xl">{title}</h3>
+                <p className="mt-2 text-lg font-medium text-neutral-700">{body}</p>
               </div>
             ))}
           </div>
@@ -86,8 +86,8 @@ export default function HomePage() {
 
         <section id="pricing" className="bg-neutral-50 py-20" aria-labelledby="pricing-title">
           <div className="px-6 lg:px-12 2xl:px-20">
-            <h2 id="pricing-title" className="text-3xl font-semibold tracking-tight">Simple pricing</h2>
-            <p className="mt-2 text-neutral-600">Save 20% with annual billing. Need more leads? Add {formatNumber(TOPUP_PACK.credits)} credits for {formatMoney(TOPUP_PACK.priceCents)} any time.</p>
+            <h2 id="pricing-title" className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">Simple pricing</h2>
+            <p className="mt-4 text-lg font-medium text-neutral-700 sm:text-xl">Save 20% with annual billing. Need more leads? Add {formatNumber(TOPUP_PACK.credits)} credits for {formatMoney(TOPUP_PACK.priceCents)} any time.</p>
             <div className="mt-10 grid gap-5 lg:grid-cols-3">
               {TIERS.map((t) => {
                 const p = PLANS[t];
@@ -95,19 +95,19 @@ export default function HomePage() {
                 return (
                   <article key={t} className={cn("flex flex-col rounded-2xl border bg-white p-6", popular ? "border-brand-600 ring-1 ring-brand-600" : "border-neutral-200")}>
                     <div className="flex items-center justify-between">
-                      <h3 className="font-semibold">{p.name}</h3>
-                      {popular && <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">Most popular</span>}
+                      <h3 className="text-2xl font-bold lg:text-3xl">{p.name}</h3>
+                      {popular && <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap text-brand-700">Most popular</span>}
                     </div>
-                    <p className="mt-4"><span className="text-4xl font-semibold tracking-tight">{formatMoney(p.monthlyPriceCents)}</span>
-                      <span className="text-sm text-neutral-600"> /month</span></p>
-                    <p className="text-xs text-neutral-600">or {formatMoney(p.annualPriceCentsPerMonth)}/month billed yearly</p>
-                    <ul className="mt-5 flex-1 space-y-2 text-sm">
+                    <p className="mt-4"><span className="text-5xl font-bold tracking-tight lg:text-6xl">{formatMoney(p.monthlyPriceCents)}</span>
+                      <span className="text-lg font-medium text-neutral-700"> /month</span></p>
+                    <p className="mt-1 text-base font-medium text-neutral-700">or {formatMoney(p.annualPriceCentsPerMonth)}/month billed yearly</p>
+                    <ul className="mt-5 flex-1 space-y-3 text-lg font-medium">
                       {highlights(t).map((f) => (
-                        <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden />{f}</li>
+                        <li key={f} className="flex gap-2"><Check className="mt-1 size-5 shrink-0 text-brand-700" aria-hidden />{f}</li>
                       ))}
                     </ul>
                     <a href={`${signup}?plan=${t}`}
-                       className={cn("mt-6 inline-flex h-10 items-center justify-center rounded-full text-sm font-medium",
+                       className={cn("mt-6 inline-flex h-12 items-center justify-center rounded-full text-base font-semibold",
                                      popular ? "bg-navy-900 text-white hover:bg-navy-800" : "border border-neutral-300 hover:bg-neutral-50")}>
                       Start with {p.name}
                     </a>
