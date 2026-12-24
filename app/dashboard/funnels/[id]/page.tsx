@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FunnelChart } from "@/components/dashboard/funnel-chart";
 import { StartAbTestButton } from "@/components/funnels/start-ab-test-button";
-import { declareWinner, setFunnelStatus } from "../actions";
+import { ActionForm } from "@/components/ui/action-form";
+import { declareWinner, setFunnelStatus, setNurture } from "../actions";
 
 export const metadata: Metadata = { title: "Funnel designer · The Virtual Circle" };
 
@@ -26,12 +27,13 @@ type Domain = { hostname: string; status: string };
 
 export default async function FunnelDesignerPage({ params, searchParams }: Props) {
   const [{ id }, { error }] = await Promise.all([params, searchParams]);
-  const { supabase } = await requireWorkspace();
+  const { supabase, workspace } = await requireWorkspace();
 
   const { data: funnel } = await supabase.from("funnels")
-    .select("id, name, slug, goal, status, nurture_campaign_id, storefront:storefronts(slug, custom_domains(hostname, status)), campaign:campaigns!funnels_nurture_campaign_id_fkey(name, status)")
+    .select("id, name, slug, goal, status, nurture_campaign_id, storefront:storefronts(slug, custom_domains(hostname, status))")
     .eq("id", id).maybeSingle();
   if (!funnel) notFound();
+  const { data: campaigns } = await supabase.from("campaigns").select("id, name, status").eq("workspace_id", workspace.id).neq("status", "archived").order("created_at");
   const { data: rawStats } = await supabase.rpc("funnel_stats", { p_funnel: id });
   const { data: stepRows } = await supabase.from("funnel_steps").select("id, settings").eq("funnel_id", id);
 
@@ -46,7 +48,6 @@ export default async function FunnelDesignerPage({ params, searchParams }: Props
   const domains = sf?.custom_domains ? ([] as Domain[]).concat(sf.custom_domains) : [];
   const domain = domains.find((d) => d.status === "verified")?.hostname ?? null;
   const publicUrl = sf ? (domain ? `https://${domain}/f/${funnel.slug}` : `${storefrontUrl(sf.slug)}/f/${funnel.slug}`) : null;
-  const campaign = (Array.isArray(funnel.campaign) ? funnel.campaign[0] : funnel.campaign) as { name: string; status: string } | null;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-6 lg:p-8">
@@ -143,7 +144,7 @@ export default async function FunnelDesignerPage({ params, searchParams }: Props
                         <article className="w-64 rounded-xl border border-dashed border-neutral-300 bg-neutral-50 p-4">
                           <Badge tone="amber">{KIND_LABEL[branch.kind]}</Badge>
                           <h3 className="mt-2 font-semibold">{branch.name}</h3>
-                          <p className="mt-1 text-xs text-neutral-500">{formatNumber(branch.visitors)} visitors · nurtured by email</p>
+                          <p className="mt-1 text-xs text-neutral-500">{formatNumber(branch.visitors)} visitors</p>
                           <Link href={`/dashboard/funnels/${funnel.id}/steps/${branch.step_id}`}
                                 className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
                             <PencilLine className="size-3.5" aria-hidden /> Edit page
@@ -168,19 +169,17 @@ export default async function FunnelDesignerPage({ params, searchParams }: Props
           <CardContent><FunnelChart steps={mainPath} /></CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>Automation</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Follow-up</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm">
-            <p className="text-neutral-600">Every opt-in becomes a CRM lead (source: <em>funnel</em>) with its answers saved to the timeline.</p>
-            <div className="rounded-lg bg-neutral-50 p-3">
-              <div className="text-xs text-neutral-500">Nurture sequence</div>
-              {campaign ? (
-                <div className="font-medium">{campaign.name} <Badge tone={campaign.status === "active" ? "green" : "neutral"}>{campaign.status}</Badge></div>
-              ) : (
-                <Link href={`/dashboard/outreach/campaigns?attachFunnel=${funnel.id}`} className="font-medium text-brand-700 hover:underline">
-                  Attach a sequence →
-                </Link>
-              )}
-            </div>
+            <p className="text-neutral-600">Everyone who fills in a form appears in <Link href="/dashboard/leads" className="underline">Leads</Link>, with their answers.</p>
+            <ActionForm action={setNurture.bind(null, funnel.id)} submit="Save" size="sm" variant="outline" className="space-y-2">
+              <label className="block space-y-1"><span className="font-medium">Send these people a campaign</span>
+                <select name="campaign" defaultValue={funnel.nurture_campaign_id ?? ""} className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2">
+                  <option value="">No follow-up emails</option>
+                  {campaigns?.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.status === "active" ? "running" : c.status})</option>)}
+                </select></label>
+              <p className="text-xs text-neutral-500">People are added while the campaign is running. <Link href="/dashboard/outreach" className="underline">Campaigns</Link></p>
+            </ActionForm>
           </CardContent>
         </Card>
       </div>

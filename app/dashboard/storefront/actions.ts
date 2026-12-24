@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireWorkspace } from "@/lib/dashboard";
 import { editorSchema, SLUG_RE } from "@/lib/storefront-editor";
 import { toSafeVideoEmbed } from "@/lib/video";
@@ -73,4 +74,17 @@ export async function uploadHeadshot(storefrontId: string, formData: FormData):
     .upload(objectPath, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
   if (error) return { ok: false, error: "Upload failed. Please try again." };
   return { ok: true, path: `public/${objectPath}` };
+}
+
+/** Another storefront, as a draft (Agency: up to 5; the limit is a database rule). */
+export async function addStorefront(): Promise<{ error: string }> {
+  const { supabase, workspace, user } = await requireWorkspace();
+  const { data: first } = await supabase.from("storefronts").select("timezone").eq("workspace_id", workspace.id).order("created_at").limit(1).maybeSingle();
+  const { data, error } = await supabase.from("storefronts").insert({
+    workspace_id: workspace.id, owner_user_id: user.id, slug: `va-${crypto.randomUUID().slice(0, 8)}`, display_name: "New storefront", headline: "Virtual assistant",
+    timezone: first?.timezone ?? "America/New_York", is_published: false,
+  }).select("id").single();
+  if (error) return { error: error.code === "P0001" ? "You have all the storefronts your plan includes." : "That didn't work. Please try again." };
+  await supabase.from("availability_rules").insert([1, 2, 3, 4, 5].map((weekday) => ({ workspace_id: workspace.id, storefront_id: data.id, weekday, start_time: "09:00", end_time: "17:00" })));
+  redirect(`/dashboard/storefront?id=${data.id}`);
 }

@@ -1,43 +1,35 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import {
   ArrowRight, Check, FileSignature, LayoutPanelTop, Mail, Store, Users, Workflow,
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { appUrl } from "@/lib/hosts";
-import { FREE_HIGHLIGHTS, PAID_TIERS, PLANS, TOPUP_PACK, type PlanTier } from "@/lib/plans";
-import { formatMoney, formatNumber, cn } from "@/lib/utils";
+import { gmailReady } from "@/lib/features";
+import { planFeatures } from "@/lib/plan-copy";
+import { PAID_TIERS, PLANS, type PlanTier } from "@/lib/plans";
+import { formatMoney, cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "The Virtual Circle · The growth engine for virtual assistants",
   description:
-    "A white-label storefront, lead engine, AI outreach, funnels, e-contracts and a client portal. Everything a virtual assistant needs to find and keep clients.",
+    "A storefront, leads, email outreach, funnels, e-contracts, invoices and a client portal. Everything a virtual assistant needs to find and keep clients.",
 };
 
 const FEATURES = [
   { icon: Store, title: "White-label storefront", body: "Your own page with packages, tools and a booking calendar. Your brand, never another VA beside you." },
-  { icon: Users, title: "Lead engine", body: "Verified decision-maker contacts matched to your ideal client, released weekly so your pipeline stays steady." },
-  { icon: Mail, title: "AI outreach", body: "Personalised email sequences written from your profile, sent from your own mailbox." },
+  { icon: Users, title: "Leads", body: "Everyone who books a call or fills in a funnel lands in one list. Import your own contacts and move each person from first hello to signed." },
+  { icon: Mail, title: "Outreach", body: "Email sequences with follow-ups, sent from your own Gmail, so every reply lands in your inbox." },
   { icon: Workflow, title: "Funnels", body: "Lead-magnet and application funnels with qualification routing and A/B testing built in." },
-  { icon: FileSignature, title: "Contracts and e-\u2060sign", body: "Send a statement of work, collect a legally binding signature and take the deposit in one flow." },
-  { icon: LayoutPanelTop, title: "Client portal", body: "Hours, deliverables, invoices and shared links in one place your clients can log in to." },
+  { icon: FileSignature, title: "Contracts and e-\u2060sign", body: "Send a statement of work by private link and collect a signature with a full record. Your payment details appear right after signing." },
+  { icon: LayoutPanelTop, title: "Client portal", body: "Hours, tasks, invoices and shared links on one private page for each client." },
 ] as const;
 
 const TIERS: PlanTier[] = ["free", ...PAID_TIERS];
 
-function highlights(t: PlanTier): readonly string[] {
-  if (t === "free") return FREE_HIGHLIGHTS;
-  const p = PLANS[t];
-  return [
-    `${formatNumber(p.leadCreditsMonthly)} lead credits a month`,
-    `${formatNumber(p.emailsMonthly)} outreach emails a month`,
-    p.activeCampaignsLimit ? `${p.activeCampaignsLimit} active campaign` : "Unlimited campaigns",
-    p.activeContractsLimit ? `${p.activeContractsLimit} active contracts with e-\u2060sign` : "Unlimited contracts with e-\u2060sign",
-    p.storefrontsLimit > 1 ? `${p.storefrontsLimit} storefronts` : p.customDomain ? "Custom domain, no platform badge" : "Storefront on our domain",
-    p.connectFeeBps ? `${(p.connectFeeBps / 100).toFixed(1)}% payment fee` : "0% platform payment fee",
-  ];
-}
-
-export default function HomePage() {
+export default async function HomePage() {
+  await connection(); // what is ready depends on the keys set on the server, not on the build
+  const gmail = gmailReady();
   const signup = appUrl("/signup");
   return (
     <div className="tvc bg-white text-neutral-900">
@@ -59,7 +51,7 @@ export default function HomePage() {
               Find clients, sign them and get paid. All in one circle.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-[#E5E7EB]">
-              Answer seven questions and get a branded storefront, three priced packages and your first outreach sequence. Then let the lead engine fill your calendar.
+              Answer seven questions and get a branded storefront, three priced packages and a draft of your first outreach emails. Then share your page and let clients book you.
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               <a href={signup} className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-semibold text-navy-900 hover:bg-brand-300">
@@ -79,6 +71,7 @@ export default function HomePage() {
               <div key={title} className="rounded-2xl border border-neutral-200 p-6 lg:p-8">
                 <div className="grid size-14 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon className="size-7" aria-hidden /></div>
                 <h3 className="mt-5 text-2xl font-bold lg:text-3xl">{title}</h3>
+                {title === "Outreach" && !gmail && <p className="mt-1 text-base font-semibold text-brand-700">Coming soon</p>}
                 <p className="mt-2 text-lg font-medium text-neutral-700">{body}</p>
               </div>
             ))}
@@ -88,7 +81,7 @@ export default function HomePage() {
         <section id="pricing" className="bg-neutral-50 py-20" aria-labelledby="pricing-title">
           <div className="px-6 lg:px-12 2xl:px-20">
             <h2 id="pricing-title" className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">Simple pricing</h2>
-            <p className="mt-4 text-lg font-medium text-neutral-700 sm:text-xl">Start free and upgrade when you need more. Save 20% with annual billing. Need more leads? Add {formatNumber(TOPUP_PACK.credits)} credits for {formatMoney(TOPUP_PACK.priceCents)} any time.</p>
+            <p className="mt-4 text-lg font-medium text-neutral-700 sm:text-xl">Start free and upgrade when you need more. Save 20% with annual billing.</p>
             <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
               {TIERS.map((t) => {
                 const p = PLANS[t];
@@ -103,7 +96,7 @@ export default function HomePage() {
                       <span className="text-lg font-medium text-neutral-700"> /month</span></p>
                     <p className="mt-1 text-base font-medium text-neutral-700">{t === "free" ? "No card needed" : `or ${formatMoney(p.annualPriceCentsPerMonth)}/month billed yearly`}</p>
                     <ul className="mt-5 flex-1 space-y-3 text-lg font-medium">
-                      {highlights(t).map((f) => (
+                      {planFeatures(t).map((f) => (
                         <li key={f} className="flex gap-2"><Check className="mt-1 size-5 shrink-0 text-brand-700" aria-hidden />{f}</li>
                       ))}
                     </ul>

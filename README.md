@@ -2,15 +2,16 @@
 
 # The Virtual Circle · Freelance Growth OS
 
-All-in-one growth engine for virtual assistants: a white-label storefront, a lead engine, AI outreach, native e-contracts and a client portal.
+All-in-one growth engine for virtual assistants: a white-label storefront, funnels, a lead list, outreach from their own Gmail, e-signed contracts, invoices and a client portal.
 
 - **Architecture, routing map, roadmap, risks:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-- **Database schema + RLS + credit engine:** [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql)
+- **Database schema + RLS:** [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql)
 - **Deploying to Cloudflare:** [`docs/DEPLOY-CLOUDFLARE.md`](docs/DEPLOY-CLOUDFLARE.md)
 - **Brand kit (logo, favicon, colours, white-label rules):** [`docs/brand/BRAND.md`](docs/brand/BRAND.md)
 - **Funnel builder schema:** [`supabase/migrations/0002_funnels.sql`](supabase/migrations/0002_funnels.sql)
 - **Onboarding + storefront editor RPCs:** [`0003_onboarding.sql`](supabase/migrations/0003_onboarding.sql), [`0004_storefront_editor.sql`](supabase/migrations/0004_storefront_editor.sql)
 - **Free plan:** [`0007_free_plan_value.sql`](supabase/migrations/0007_free_plan_value.sql), then [`0008_free_plan.sql`](supabase/migrations/0008_free_plan.sql) as a separate query. Check: `scripts/test-free-plan.sql`
+- **Leads, outreach, contracts, clients, invoices, portal:** [`0009_workspace_tools.sql`](supabase/migrations/0009_workspace_tools.sql). Check: `scripts/test-workspace-tools.sql`
 
 ## Run locally
 ```bash
@@ -38,8 +39,11 @@ For local custom-domain testing, set `NEXT_PUBLIC_ROOT_DOMAIN=localhost:3000` an
 | `app/dashboard/funnels/**` | Funnel list + templates, flow designer with A/B results, block page editor with live preview |
 | `lib/funnels/*` | Block schema, templates, runtime helpers, A/B statistics |
 | `supabase/migrations/0002_funnels.sql` | Funnel tables, tier gates, public + builder RPCs |
-| `app/dashboard/page.tsx` | VA overview: credits and drips, usage meters, pipeline, profile views, contracts |
-| `app/api/webhooks/stripe/route.ts` | Subscription sync, entitlements, usage periods, top-ups (idempotent) |
+| `app/dashboard/page.tsx` | VA overview: usage meters, pipeline, profile views, contracts |
+| `app/api/webhooks/stripe/route.ts` | Subscription sync, entitlements, usage periods (idempotent) |
+| `app/dashboard/{leads,outreach,contracts,clients,invoices,settings}` | The VA's working tools |
+| `app/sign`, `app/portal`, `app/unsubscribe` | Pages for the VA's clients and leads, opened with a private link |
+| `worker.mjs`, `app/api/cron/run`, `lib/outreach.ts` | The five-minute job that sends outreach through Gmail |
 | `public/brand/*`, `app/icon.png`, `app/apple-icon.png`, `public/favicon.ico` | Platform logo + favicons |
 | `app/[slug]/icon.tsx`, `app/[slug]/apple-icon.tsx` | White-label favicon (VA monogram) for storefronts + funnels |
 | `components/brand/logo.tsx` | `<Logo>` / `<LogoMark>` for platform surfaces |
@@ -47,6 +51,6 @@ For local custom-domain testing, set `NEXT_PUBLIC_ROOT_DOMAIN=localhost:3000` an
 | `app/onboarding/*`, `components/onboarding/wizard.tsx` | 7-step wizard → AI-generated headline, bio, 3 packages, first outreach sequence |
 | `lib/onboarding/*`, `lib/ai/router.ts` | Question set, zod output schema, prompt, template fallback; JSON-mode LLM router with cost logging |
 | `app/dashboard/storefront/*`, `components/storefront-editor/editor.tsx` | Storefront editor (profile, headshot, slug check, brand, packages, tools, hours, SEO, publish) |
-| `app/dashboard/billing/*` | Plan picker (monthly/annual), Stripe Checkout, Customer Portal, credit top-up |
+| `app/dashboard/billing/*` | Plan picker (monthly/annual), Stripe Checkout, Customer Portal |
 | `scripts/setup-stripe.mjs` | Idempotent Stripe catalog + portal setup, reads prices from the `plans` table |
 | `lib/plans.ts` | Tier entitlements (mirrors the `plans` table) |

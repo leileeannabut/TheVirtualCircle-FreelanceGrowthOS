@@ -12,13 +12,8 @@ export type ContractStatus = "draft" | "sent" | "viewed" | "partially_signed" | 
 
 export interface DashboardOverview {
   workspace: { id: string; name: string; plan_tier: PlanTier; subscription_status: string };
-  plan: { tier: PlanTier; name: string; lead_credits_monthly: number; emails_monthly: number;
-          active_campaigns_limit: number | null; ai_generations_monthly: number | null;
-          active_contracts_limit: number | null; connect_fee_bps: number };
-  credits: { monthly: number; rollover: number } | null;
-  usage: { period_start: string; period_end: string; lead_quota: number; leads_used: number;
-           email_quota: number; emails_sent: number; ai_quota: number | null; ai_generations_used: number } | null;
-  drips: { released: number; next_release_at: string | null; next_amount: number | null } | null;
+  plan: { tier: PlanTier; name: string; emails_monthly: number; active_campaigns_limit: number | null; active_contracts_limit: number | null };
+  usage: { period_start: string; period_end: string; email_quota: number; emails_sent: number } | null;
   pipeline: Partial<Record<LeadStage, number>>;
   pipeline_value_cents: number;
   views: { last30: number; prev30: number; from_outreach: number };

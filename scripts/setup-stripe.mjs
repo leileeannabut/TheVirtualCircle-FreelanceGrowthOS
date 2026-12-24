@@ -15,7 +15,6 @@ import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 
 const DRY = process.argv.includes("--dry-run");
-const TOPUP = { credits: 250, amountCents: 1900 }; // keep in sync with TOPUP_PACK in lib/plans.ts
 
 for (const k of ["STRIPE_SECRET_KEY", "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]) {
   if (!process.env[k]) {
@@ -84,11 +83,6 @@ async function main() {
     portalProducts.push({ product: product.id, prices: priceIds });
   }
 
-  const topProduct = await ensureProduct("credit_topup", `${TOPUP.credits} lead credits`, "Rollover lead credits that never expire");
-  const top = await ensurePrice(topProduct, `tvc_topup_${TOPUP.credits}`, TOPUP.amountCents, null);
-  rows.push({ stripe_price_id: top.price.id, tier: null, interval: null, product_kind: "credit_topup", credits: TOPUP.credits, active: true });
-  if (top.replaced) superseded.push(top.replaced);
-
   // Customer portal: card updates, invoices, cancel at period end, and plan switches between our prices.
   const configs = await stripe.billingPortal.configurations.list({ limit: 100 });
   const existing = configs.data.find((c) => c.metadata?.tvc_key === "default" && c.active);
@@ -127,7 +121,6 @@ async function main() {
   console.log("\nstripe_prices:");
   console.table(rows.map(({ stripe_price_id, tier, interval, product_kind }) => ({ stripe_price_id, tier, interval, product_kind })));
   console.log("\nAdd to .env.local / your host:");
-  console.log(`STRIPE_PRICE_TOPUP_250=${top.price.id}`);
   console.log(`STRIPE_PORTAL_CONFIGURATION=${portalId}`);
 }
 

@@ -1,20 +1,14 @@
 import { Filter } from "lucide-react";
-import type { DashboardOverview, LeadStage } from "@/lib/dashboard";
+import type { DashboardOverview } from "@/lib/dashboard";
+import { STAGES } from "@/lib/stages";
 import { formatMoney, formatNumber } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const STAGES: { key: LeadStage; label: string }[] = [
-  { key: "new", label: "New lead" },
-  { key: "contacted", label: "Contacted" },
-  { key: "replied", label: "Replied" },
-  { key: "discovery_call", label: "Discovery call" },
-  { key: "proposal_sent", label: "Proposal sent" },
-  { key: "closed_won", label: "Closed won" },
-];
+const OPEN = STAGES.filter((s) => s.key !== "closed_lost");
 
 /** Single-series magnitude → one hue, bars anchored at the baseline, values in text ink. */
 export function PipelineFunnel({ pipeline, valueCents }: { pipeline: DashboardOverview["pipeline"]; valueCents: number }) {
-  const counts = STAGES.map((s) => ({ ...s, n: pipeline[s.key] ?? 0 }));
+  const counts = OPEN.map((s) => ({ ...s, n: pipeline[s.key] ?? 0 }));
   const max = Math.max(1, ...counts.map((c) => c.n));
   const won = pipeline.closed_won ?? 0;
   const lost = pipeline.closed_lost ?? 0;

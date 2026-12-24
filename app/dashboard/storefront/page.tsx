@@ -55,6 +55,7 @@ export default async function StorefrontPage({ searchParams }: { searchParams: P
   const plan = PLANS[workspace.plan_tier];
   return (
     <StorefrontEditor
+      key={sf.id}
       storefrontId={sf.id}
       initial={initial}
       storefronts={list.length > 1 ? list : []}
@@ -65,6 +66,7 @@ export default async function StorefrontPage({ searchParams }: { searchParams: P
       headshotBase={storagePublicUrl("x")!.slice(0, -1)}
       welcome={!!sp.welcome}
       showBadge={!plan.removePoweredBy}
+      canAdd={list.length < plan.storefrontsLimit}
     />
   );
 }

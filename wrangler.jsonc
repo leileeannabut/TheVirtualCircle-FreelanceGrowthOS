@@ -4,7 +4,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // The Worker's name in Cloudflare. The service below must be the same name.
   "name": "thevirtualcircle-freelancegrowthos",
-  "main": ".open-next/worker.js",
+  "main": "worker.mjs",
+  // The job that sends due outreach emails, every five minutes. It needs no setting up.
+  "triggers": { "crons": ["*/5 * * * *"] },
   // Makes .open-next/ when the build step before the deploy did not (a build command of "npm run build", or none).
   "build": { "command": "node scripts/ensure-cloudflare-build.mjs" },
   // Keeps the Worker under the 3 MB limit of Cloudflare's free plan.

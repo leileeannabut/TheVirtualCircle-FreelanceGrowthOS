@@ -10,7 +10,6 @@ export function UsageMeters({ usage, plan, activeCampaigns, activeContracts }: {
 }) {
   const rows = [
     { label: "Emails sent", used: usage?.emails_sent ?? 0, max: usage?.email_quota ?? plan.emails_monthly },
-    { label: "AI generations", used: usage?.ai_generations_used ?? 0, max: usage?.ai_quota ?? plan.ai_generations_monthly },
     { label: "Active campaigns", used: activeCampaigns, max: plan.active_campaigns_limit },
     { label: "Active contracts", used: activeContracts, max: plan.active_contracts_limit },
   ];

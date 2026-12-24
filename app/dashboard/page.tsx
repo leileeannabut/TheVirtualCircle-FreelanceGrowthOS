@@ -5,7 +5,6 @@ import { getDashboardOverview, requireWorkspace } from "@/lib/dashboard";
 import { hasPaidPlan } from "@/lib/plans";
 import { formatNumber } from "@/lib/utils";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { CreditBalanceCard } from "@/components/dashboard/credit-balance-card";
 import { UsageMeters } from "@/components/dashboard/usage-meters";
 import { PipelineFunnel } from "@/components/dashboard/pipeline-funnel";
 import { ViewsSparkline } from "@/components/dashboard/views-sparkline";
@@ -14,12 +13,8 @@ import { ActiveContracts } from "@/components/dashboard/active-contracts";
 
 export const metadata: Metadata = { title: "Overview · The Virtual Circle" };
 
-type Props = { searchParams: Promise<{ topup?: string }> };
-
-export default async function DashboardPage({ searchParams }: Props) {
-  const [{ user, supabase, workspace }, data, { topup }] = await Promise.all([
-    requireWorkspace(), getDashboardOverview(), searchParams,
-  ]);
+export default async function DashboardPage() {
+  const [{ user, supabase, workspace }, data] = await Promise.all([requireWorkspace(), getDashboardOverview()]);
 
   const { data: storefront } = await supabase
     .from("storefronts").select("slug, is_published").eq("workspace_id", workspace.id)
@@ -62,12 +57,6 @@ export default async function DashboardPage({ searchParams }: Props) {
           is hidden until billing is resolved. <Link href="/dashboard/billing" className="font-medium underline">Update billing</Link>
         </div>
       )}
-      {topup === "success" && (
-        <div role="status" className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <CheckCircle2 className="size-4" aria-hidden /> Payment received — your rollover credits will appear within a few seconds.
-        </div>
-      )}
-
       <section aria-label="Key metrics" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard title="Leads in pipeline" value={formatNumber(totalLeads)} icon={Users}
                   hint={`${formatNumber(data.pipeline.new ?? 0)} not yet contacted`} />
@@ -95,18 +84,19 @@ export default async function DashboardPage({ searchParams }: Props) {
       )}
 
       <section className="grid gap-4 lg:grid-cols-3">
-        {paid ? <CreditBalanceCard credits={data.credits} usage={data.usage} drips={data.drips} /> : (
+        {!paid && (
           <div className="flex flex-col items-start justify-center gap-3 rounded-xl border border-neutral-200 bg-white p-6 lg:col-span-2">
             <h2 className="text-xl font-semibold">You&apos;re on the Free plan</h2>
-            <p className="text-sm text-neutral-600">Your storefront, packages and booking calendar are free. Upgrade to publish funnels that turn visitors into booked calls.</p>
+            <p className="text-sm text-neutral-600">Your storefront, booking calendar and one contract are free. Upgrade for your own leads, outreach, funnels, client work and invoices.</p>
             <Link href="/dashboard/billing" className="inline-flex h-10 items-center rounded-full bg-navy-900 px-5 text-sm font-medium text-white hover:bg-navy-800">Compare plans</Link>
           </div>
         )}
+        {paid && <PipelineFunnel pipeline={data.pipeline} valueCents={data.pipeline_value_cents} />}
         <ViewsSparkline views={data.views} daily={data.views_daily} />
-        <PipelineFunnel pipeline={data.pipeline} valueCents={data.pipeline_value_cents} />
         {paid && <UsageMeters usage={data.usage} plan={data.plan} activeCampaigns={data.active_campaigns}
                               activeContracts={data.active_contracts} />}
-        <ActiveContracts contracts={data.contracts} />
+        {!paid && <PipelineFunnel pipeline={data.pipeline} valueCents={data.pipeline_value_cents} />}
+        <ActiveContracts contracts={data.contracts} wide={!paid} />
       </section>
     </div>
   );

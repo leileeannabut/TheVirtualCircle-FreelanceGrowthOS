@@ -49,10 +49,10 @@ export const FUNNEL_TEMPLATES: FunnelTemplate[] = [
   },
   {
     key: "lead-magnet",
-    name: "Lead magnet → nurture",
+    name: "Lead magnet",
     goal: "lead_magnet",
-    summary: "Free guide opt-in → instant download → auto-enrol in nurture sequence",
-    bestFor: "Warm audiences who aren't ready to book yet. Grows your list on autopilot.",
+    summary: "Free guide opt-in → instant download → follow-up emails if you add a campaign",
+    bestFor: "Warm audiences who aren't ready to book yet. Grows your list.",
     steps: [
       { kind: "optin", slug: "guide", name: "Opt-in", settings: { next: "download" }, blocks: [
         { type: "eyebrow", text: "Free checklist" },
@@ -73,7 +73,7 @@ export const FUNNEL_TEMPLATES: FunnelTemplate[] = [
     key: "application",
     name: "Application (high-ticket retainer)",
     goal: "application",
-    summary: "Video pitch → qualifying application → qualified leads book, others go to nurture",
+    summary: "Video pitch → qualifying application → qualified leads book, the rest stay in your leads",
     bestFor: "Premium retainers. Keeps your calendar free of poor-fit calls.",
     steps: [
       { kind: "landing", slug: "start", name: "Video pitch", blocks: [

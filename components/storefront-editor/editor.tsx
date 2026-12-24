@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowDown, ArrowUp, Check, ExternalLink, Globe, ImageUp, Loader2, Plus, Sparkles, Star, Trash2, X,
 } from "lucide-react";
-import { checkSlug, saveStorefront, uploadHeadshot } from "@/app/dashboard/storefront/actions";
+import { addStorefront, checkSlug, saveStorefront, uploadHeadshot } from "@/app/dashboard/storefront/actions";
 import {
   ACCENTS, FONT_PRESETS, SLUG_RE, WEEKDAYS, editorSchema, type EditorPackage, type EditorValues,
 } from "@/lib/storefront-editor";
@@ -25,6 +25,7 @@ type Props = {
   headshotBase: string;
   welcome: boolean;
   showBadge: boolean;
+  canAdd: boolean;
 };
 
 const BILLING_LABEL = { monthly_retainer: "per month", hourly: "per hour", one_time: "one-time" } as const;
@@ -82,6 +83,11 @@ export function StorefrontEditor(p: Props) {
                     value={p.storefrontId} onChange={(e) => router.push(`/dashboard/storefront?id=${e.target.value}`)}>
               {p.storefronts.map((s) => <option key={s.id} value={s.id}>{s.display_name} ({s.slug})</option>)}
             </select>
+          )}
+          {p.canAdd && (
+            <button type="button" className="rounded-lg border border-neutral-300 px-2 py-1 text-sm hover:bg-neutral-50" disabled={dirty}
+                    title={dirty ? "Save your changes first" : undefined}
+                    onClick={async () => { const r = await addStorefront(); if (r?.error) window.alert(r.error); }}>Add a storefront</button>
           )}
           <div className="ml-auto flex items-center gap-2">
             <span className="text-xs text-neutral-500" aria-live="polite">
@@ -333,7 +339,7 @@ function SlugCard({ storefrontId, value, saved, rootUrl, error, onChange }: {
         </span>
       </div>
       {value !== saved && <p className="text-xs text-amber-700">Changing your link breaks links you've already shared to {host}/{saved}.</p>}
-      <p className="text-xs text-neutral-500">Want your own domain? Growth and Agency plans can connect one in Settings.</p>
+      <p className="text-xs text-neutral-500">Want your own domain? It is part of the Growth and Agency plans; see Settings.</p>
     </Card>
   );
 }
@@ -472,7 +478,7 @@ function BookingCard({ v, set }: { v: EditorValues; set: <K extends keyof Editor
               Accept bookings
             </label>
           }>
-      <fieldset disabled={!v.booking_enabled} className="space-y-5 disabled:opacity-50">
+      <fieldset disabled={!v.booking_enabled} className="min-w-0 space-y-5 disabled:opacity-50">
         <div className="grid gap-3 sm:grid-cols-5">
           <Field label="Call length">
             <select className={input} value={v.booking_duration_min} onChange={(e) => set("booking_duration_min", Number(e.target.value))}>
@@ -504,7 +510,7 @@ function BookingCard({ v, set }: { v: EditorValues; set: <K extends keyof Editor
           {order.map((d) => {
             const rules = byDay(d);
             return (
-              <div key={d} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
+              <div key={d} className="flex flex-wrap items-center gap-3 px-3 py-2.5 sm:px-4 text-sm">
                 <label className="flex w-20 items-center gap-2 font-medium">
                   <input type="checkbox" className="size-4 accent-navy-900" checked={rules.length > 0}
                          onChange={(e) => set("availability", e.target.checked
@@ -514,10 +520,10 @@ function BookingCard({ v, set }: { v: EditorValues; set: <K extends keyof Editor
                 </label>
                 {rules.length === 0 && <span className="text-neutral-500">Unavailable</span>}
                 {rules.map((r) => (
-                  <span key={r.idx} className="flex items-center gap-1">
-                    <input type="time" aria-label={`${WEEKDAYS[d]} start`} className={cn(input, "w-32 py-1")} value={r.start} onChange={(e) => setRule(r.idx, { start: e.target.value })} />
+                  <span key={r.idx} className="flex min-w-0 max-w-full items-center gap-1">
+                    <input type="time" aria-label={`${WEEKDAYS[d]} start`} className={cn(input, "w-32 min-w-0 px-2 py-1 sm:px-3 max-sm:[&::-webkit-calendar-picker-indicator]:hidden")} value={r.start} onChange={(e) => setRule(r.idx, { start: e.target.value })} />
                     <span className="text-neutral-500">–</span>
-                    <input type="time" aria-label={`${WEEKDAYS[d]} end`} className={cn(input, "w-32 py-1", r.end <= r.start && "border-red-500")} value={r.end} onChange={(e) => setRule(r.idx, { end: e.target.value })} />
+                    <input type="time" aria-label={`${WEEKDAYS[d]} end`} className={cn(input, "w-32 min-w-0 px-2 py-1 sm:px-3 max-sm:[&::-webkit-calendar-picker-indicator]:hidden", r.end <= r.start && "border-red-500")} value={r.end} onChange={(e) => setRule(r.idx, { end: e.target.value })} />
                     <Button size="sm" variant="ghost" aria-label="Remove hours" onClick={() => set("availability", v.availability.filter((_, j) => j !== r.idx))}><X className="size-3.5" /></Button>
                   </span>
                 ))}

@@ -2,11 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AlertTriangle, Check, CheckCircle2, CreditCard, Sparkles } from "lucide-react";
 import { requireWorkspace } from "@/lib/dashboard";
-import { FREE_HIGHLIGHTS, hasPaidPlan, PAID_TIERS, PLANS, TOPUP_PACK, type PlanTier } from "@/lib/plans";
-import { formatMoney, formatNumber, cn } from "@/lib/utils";
+import { planFeatures } from "@/lib/plan-copy";
+import { FREE_HIGHLIGHTS, hasPaidPlan, PAID_TIERS, PLANS, type PlanTier } from "@/lib/plans";
+import { formatMoney, cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { buyCreditTopUp } from "@/app/dashboard/actions";
 import { openBillingPortal, startCheckout } from "./actions";
 
 export const metadata = { title: "Billing" };
@@ -17,36 +17,16 @@ const ERRORS: Record<string, string> = {
   workspace: "We couldn't load your workspace.",
 };
 
-function features(t: PlanTier) {
-  const p = PLANS[t];
-  return [
-    `${formatNumber(p.leadCreditsMonthly)} lead credits / month`,
-    p.activeCampaignsLimit ? `${p.activeCampaignsLimit} active campaign` : "Unlimited campaigns",
-    `${formatNumber(p.emailsMonthly)} emails / month`,
-    p.aiGenerationsMonthly ? `${p.aiGenerationsMonthly} AI generations` : "Unlimited AI copy (fair use)",
-    p.activeContractsLimit ? `${p.activeContractsLimit} active contracts` : "Unlimited contracts & e-sign",
-    p.funnelsLimit ? `${p.funnelsLimit} published funnel${p.funnelsLimit > 1 ? "s" : ""}` : "Unlimited funnels",
-    ...(p.funnelAbTesting ? ["Funnel A/B testing"] : []),
-    ...(p.storefrontsLimit > 1 ? [`${p.storefrontsLimit} storefronts`] : []),
-    ...(p.customDomain ? ["Custom domain"] : []),
-    p.removePoweredBy ? "No platform branding" : "“Powered by” badge",
-    ...(p.clientPortal ? [p.whiteLabelPortal ? "White-label client portal" : "Client portal"] : []),
-    ...(p.customSowTemplates ? ["Custom SOW templates"] : []),
-    p.connectFeeBps ? `${(p.connectFeeBps / 100).toFixed(1)}% payment fee` : "0% platform payment fee",
-  ];
-}
-
 export default async function BillingPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const interval = sp.interval === "year" ? "year" : "month";
   const { supabase, workspace, role } = await requireWorkspace();
   const canManage = role === "owner" || role === "admin";
 
-  const [{ data: ws }, { data: sub }, { data: balance }] = await Promise.all([
+  const [{ data: ws }, { data: sub }] = await Promise.all([
     supabase.from("workspaces").select("subscription_status, stripe_customer_id, plan_tier").eq("id", workspace.id).single(),
     supabase.from("subscriptions").select("tier, interval, status, current_period_end, cancel_at_period_end")
       .eq("workspace_id", workspace.id).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("credit_balances").select("monthly_balance, rollover_balance").eq("workspace_id", workspace.id).maybeSingle(),
   ]);
   const currentTier = (ws?.plan_tier ?? workspace.plan_tier) as PlanTier;
   const live = !!ws && hasPaidPlan(currentTier, ws.subscription_status);
@@ -55,7 +35,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     <main className="mx-auto max-w-6xl space-y-8 p-6 lg:p-10">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Billing</h1>
-        <p className="text-sm text-neutral-500">Plans, payment method, invoices and credit top-ups.</p>
+        <p className="text-sm text-neutral-500">Plans, payment method and invoices.</p>
       </header>
 
       {sp.welcome && !live && (
@@ -141,7 +121,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                   {interval === "year" ? `${formatMoney(perMonth * 12)} billed yearly` : ""}
                 </p>
                 <ul className="mt-5 flex-1 space-y-2 text-sm">
-                  {features(t).map((f) => (
+                  {planFeatures(t).map((f) => (
                     <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden />{f}</li>
                   ))}
                 </ul>
@@ -158,18 +138,6 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         </div>
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-6">
-        <div>
-          <h2 className="font-semibold">Lead credit top-up</h2>
-          <p className="mt-1 text-sm text-neutral-500">
-            {formatNumber(TOPUP_PACK.credits)} credits for {formatMoney(TOPUP_PACK.priceCents)}. Top-up credits roll over and never expire.
-            {balance && <> You have <strong className="text-neutral-900">{formatNumber(balance.monthly_balance + balance.rollover_balance)}</strong> credits now.</>}
-          </p>
-        </div>
-        <form action={buyCreditTopUp}>
-          <Button type="submit" variant="outline" disabled={!live || !canManage}>Buy {formatNumber(TOPUP_PACK.credits)} credits</Button>
-        </form>
-      </section>
     </main>
   );
 }

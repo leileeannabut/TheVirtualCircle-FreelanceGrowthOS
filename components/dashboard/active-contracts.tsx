@@ -8,14 +8,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 const STATUS: Record<ContractStatus, { label: string; tone: "neutral" | "blue" | "amber" | "green" | "violet" }> = {
   draft: { label: "Draft", tone: "neutral" },
   sent: { label: "Sent", tone: "blue" },
-  viewed: { label: "Viewed", tone: "violet" },
+  viewed: { label: "Opened", tone: "violet" },
   partially_signed: { label: "Awaiting signature", tone: "amber" },
   signed: { label: "Signed", tone: "green" },
 };
 
-export function ActiveContracts({ contracts }: { contracts: DashboardOverview["contracts"] }) {
+export function ActiveContracts({ contracts, wide }: { contracts: DashboardOverview["contracts"]; wide: boolean }) {
   return (
-    <Card className="lg:col-span-3">
+    <Card className={wide ? "lg:col-span-3" : "lg:col-span-2"}>
       <CardHeader>
         <CardTitle>Active contracts</CardTitle>
         <Link href="/dashboard/contracts" className="text-sm font-medium text-brand-700 hover:underline">View all</Link>
@@ -24,7 +24,7 @@ export function ActiveContracts({ contracts }: { contracts: DashboardOverview["c
         {contracts.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-10 text-center text-sm text-neutral-500">
             <FileSignature className="size-8 text-neutral-300" aria-hidden />
-            No active contracts yet. Generate one from a lead in <em>Proposal sent</em>.
+            No active contracts yet. <Link href="/dashboard/contracts/new" className="font-medium underline">Make one</Link>
           </div>
         ) : (
           <div className="overflow-x-auto">

@@ -15,7 +15,7 @@ const STEPS = [
   { title: "What are you best at?", hint: "Choose up to 8. These become your service features." },
   { title: "Which tools do you know well?", hint: "Shown as a badge grid on your storefront." },
   { title: "How do you charge?", hint: "We'll build three packages around these numbers." },
-  { title: "Who do you want to work with?", hint: "Used to write your copy and target your lead search." },
+  { title: "Who do you want to work with?", hint: "Used to write your page and your first outreach email." },
   { title: "A little about your experience", hint: "Real results make your storefront far more convincing." },
 ] as const;
 
@@ -59,8 +59,8 @@ export function OnboardingWizard({ tools, defaultName, aiEnabled }: { tools: Too
         </div>
         <h1 className="mt-6 text-2xl font-semibold tracking-tight">Building your storefront…</h1>
         <p className="mt-2 text-neutral-600">
-          {aiEnabled ? "Writing your headline, bio, three packages and a first outreach email. This takes about 15 seconds."
-                     : "Setting up your headline, bio, three packages and a first outreach email."}
+          {aiEnabled ? "Writing your headline, bio, three packages and a draft outreach email. This takes about 15 seconds."
+                     : "Setting up your headline, bio, three packages and a draft outreach email."}
         </p>
       </div>
     );

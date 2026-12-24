@@ -38,7 +38,7 @@ export default async function FunnelsPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Funnels</h1>
           <p className="text-sm text-neutral-500">
-            Multi-step pages on your own domain that turn visitors into booked calls and subscribers.
+            Multi-step pages that turn visitors into booked calls and leads.
             {" "}{plan.funnelsLimit === 0
               ? <>Build drafts for free. <Link href="/dashboard/billing" className="font-medium underline">Upgrade</Link> to publish them.</>
               : <>{published} of {plan.funnelsLimit ?? "unlimited"} published.</>}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
-  CreditCard, LayoutDashboard, LogOut, Store, Workflow,
+  BriefcaseBusiness, CreditCard, FileSignature, LayoutDashboard, LogOut, Mail, Settings, Store, Users, Workflow,
 } from "lucide-react";
 import { requireWorkspace } from "@/lib/dashboard";
 import { PLANS } from "@/lib/plans";
@@ -12,19 +12,23 @@ import { Logo } from "@/components/brand/logo";
 // Installable dashboard (PWA). Only the host app links the manifest, never the storefronts.
 export const metadata: Metadata = { manifest: "/manifest.webmanifest" };
 
-// Only pages that exist. Leads, Outreach, Contracts and Settings go here when they are built.
 const NAV = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/storefront", label: "Storefront", icon: Store },
   { href: "/dashboard/funnels", label: "Funnels", icon: Workflow },
+  { href: "/dashboard/leads", label: "Leads", icon: Users },
+  { href: "/dashboard/outreach", label: "Outreach", icon: Mail },
+  { href: "/dashboard/contracts", label: "Contracts", icon: FileSignature },
+  { href: "/dashboard/clients", label: "Clients", icon: BriefcaseBusiness },
+  { href: "/dashboard/settings", label: "Settings", icon: Settings },
   { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
 ];
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const { workspace } = await requireWorkspace();
   return (
-    <div className="tvc flex min-h-screen bg-neutral-50 text-neutral-900">
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-neutral-200 bg-white md:flex">
+    <div className="tvc flex min-h-screen bg-neutral-50 text-neutral-900 print:block print:bg-white">
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-neutral-200 bg-white md:flex print:hidden">
         <Link href="/dashboard" className="flex h-16 items-center border-b border-neutral-200 px-5">
           <Logo className="h-7" />
         </Link>
@@ -47,7 +51,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         </div>
       </aside>
       <div className="min-w-0 flex-1">
-        <header className="border-b border-neutral-200 bg-white md:hidden">
+        <header className="border-b border-neutral-200 bg-white md:hidden print:hidden">
           <div className="flex h-14 items-center justify-between px-4">
             <Link href="/dashboard"><Logo className="h-6" /></Link>
             <form action="/logout" method="post">

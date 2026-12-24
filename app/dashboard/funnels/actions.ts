@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireWorkspace } from "@/lib/dashboard";
 import { bid, variantContentSchema } from "@/lib/funnels/blocks";
+import { failed, str, type ActionState } from "@/lib/actions";
 import { getTemplate } from "@/lib/funnels/templates";
 
 /** One-click launch from a template (draft). Personalised with the VA's name. */
@@ -77,4 +78,13 @@ export async function declareWinner(stepId: string, winnerId: string, funnelId: 
   await supabase.from("funnel_step_variants").update({ weight: 0, is_active: false }).eq("step_id", stepId).neq("id", winnerId);
   await supabase.from("funnel_step_variants").update({ weight: 100, is_active: true }).eq("id", winnerId);
   revalidatePath(`/dashboard/funnels/${funnelId}`);
+}
+
+/** Which campaign people from this funnel join. */
+export async function setNurture(funnelId: string, _: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase } = await requireWorkspace();
+  const { error } = await supabase.from("funnels").update({ nurture_campaign_id: str(formData, "campaign") || null }).eq("id", funnelId);
+  if (error) return failed(error);
+  revalidatePath(`/dashboard/funnels/${funnelId}`);
+  return { ok: "Saved." };
 }

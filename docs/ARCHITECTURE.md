@@ -1,6 +1,16 @@
 # The Virtual Circle — Architecture & Build Plan
 
-The All-in-One Autonomous VA Growth Engine: a multi-tenant SaaS in which each Virtual Assistant gets a white-label storefront, a lead engine, AI outreach, native e-contracts and a client portal.
+The All-in-One Autonomous VA Growth Engine: a multi-tenant SaaS in which each Virtual Assistant gets a white-label storefront, funnels, a lead list, outreach, native e-contracts and a client portal.
+
+> **What is built today (this wins where the plan below says something else)**
+> - **Leads** are the VA's own: bookings, funnels, by hand, CSV import. There is no lead search, no credits and no top-up. The credit tables and their webhook code are unused.
+> - **Outreach** goes through the VA's own Gmail with the `gmail.send` permission only, so replies are not read: the VA presses "They replied". No Microsoft mailboxes, inbox or AI icebreakers.
+> - **Client payments** go straight to the VA (PayPal, Wise, GCash, bank). The VA marks them received. No Stripe Connect and no platform fee.
+> - **Contracts**: draft, sign, private link, client signs, record of every step (`/sign/[token]`). The VA sends the link.
+> - **Client portal** is one private link per client (`/portal/[token]`), not a login. Hours, tasks, links, invoices.
+> - **Jobs**: one Cloudflare cron every five minutes calls `/api/cron/run`. No Vercel Cron, no `verify-domains`: a VA presses "Check now".
+> - **Not built**: booking confirmation emails, team members, Google Calendar sync.
+> - Code: `supabase/migrations/0009_workspace_tools.sql`, `app/dashboard/*`, `lib/outreach.ts`, `worker.mjs`.
 
 | Layer | Choice | Why |
 |---|---|---|
