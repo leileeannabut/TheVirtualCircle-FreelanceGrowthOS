@@ -27,6 +27,7 @@ Full DDL: [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init
   - **service-role only** (RLS on, no policies): the shared `lead_companies`/`lead_contacts` pool, `stripe_events`, `stripe_prices`.
 - **Anonymous visitors never query tables.** They call whitelisted RPCs: `get_public_storefront`, `resolve_custom_domain` and `get_available_slots`. `book_discovery_call` runs server-side.
 - **Entitlements are written only by the webhook.** `workspaces.plan_tier` and `subscription_status` have no client UPDATE grant. Everything gated reads them live: the badge, custom domain resolution, storefront visibility, campaign/contract/storefront limits and the Connect fee.
+- **Free plan.** A new workspace is `free` + `active`: one published storefront with packages and booking, with the badge, and no credits, email, AI or published funnels. When the last subscription ends, the webhook puts the workspace back on Free and `apply_free_plan()` switches off the rest without deleting it. "Paying" is `hasPaidPlan()`, never the status alone.
 
 ### Entity map
 ```
@@ -67,7 +68,7 @@ auth.users ─ profiles ─< workspace_members >─ workspaces ─┬─ subscri
 | Never charge twice | `lead_reveals UNIQUE (workspace_id, contact_id)`. |
 | Annual plans | Stripe bills yearly, but quotas reset monthly. `roll_annual_usage_periods()` runs daily. |
 | Upgrades | `grant_upgrade_delta()` grants the pro-rated (new − old) quota right away and lifts the email/AI caps. |
-| Soft limits | Triggers enforce storefronts (1/1/5), active campaigns (Starter: 1) and active contracts (Starter: 3). `meter_usage()` enforces email and AI quotas. "Unlimited" AI has a fair-use soft cap (`AI_FAIR_USE_SOFT_CAP`). |
+| Soft limits | Triggers enforce storefronts (Free 1, then 1/1/5), active campaigns (Starter: 1) and active contracts (Starter: 3). `meter_usage()` enforces email and AI quotas. "Unlimited" AI has a fair-use soft cap (`AI_FAIR_USE_SOFT_CAP`). |
 | Unit economics | Each reveal stores `provider_cost_micros` and `served_from_cache`. Each AI call stores `cost_micros`. Build a per-tenant gross-margin report from these on day one. |
 
 ---

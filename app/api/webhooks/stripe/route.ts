@@ -135,7 +135,9 @@ async function syncSubscription(admin: Admin, subscriptionId: string): Promise<S
     if (othersErr) throw new Error(`read subscriptions: ${othersErr.message}`);
     if ((others ?? []).some((o) => isRunning(o.status as string))) return sub;
   }
-  const { error: wsErr } = await admin.from("workspaces").update({ plan_tier: tier, subscription_status: sub.status }).eq("id", workspaceId);
+  // With no subscription running, the workspace is on Free: its storefront stays online (0008_free_plan.sql switches off the rest).
+  const plan = isRunning(sub.status) ? { plan_tier: tier, subscription_status: sub.status } : { plan_tier: "free", subscription_status: "active" };
+  const { error: wsErr } = await admin.from("workspaces").update(plan).eq("id", workspaceId);
   if (wsErr) throw new Error(`update workspace: ${wsErr.message}`); // Stripe tries again
 
   // Mid-cycle UPGRADE: grant the pro-rated quota difference immediately instead of waiting for the
@@ -195,7 +197,7 @@ async function resolvePrice(admin: Admin, priceId: string): Promise<{ tier: Plan
 
 const isRunning = (status: string) => status === "active" || status === "trialing" || status === "past_due";
 
-const TIER_RANK: Record<PlanTier, number> = { starter: 0, growth: 1, agency: 2 };
+const TIER_RANK: Record<PlanTier, number> = { free: 0, starter: 1, growth: 2, agency: 3 };
 function isUpgrade(from: PlanTier, to: PlanTier) {
   return TIER_RANK[to] > TIER_RANK[from];
 }

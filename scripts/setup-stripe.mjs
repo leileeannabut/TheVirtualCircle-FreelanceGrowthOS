@@ -65,7 +65,7 @@ async function ensurePrice(product, lookupKey, amount, recurring) {
 async function main() {
   console.log(`Stripe ${mode} mode${DRY ? " (dry run)" : ""}`);
   const { data: plans, error } = await db.from("plans")
-    .select("tier, name, monthly_price_cents, annual_price_cents_per_month").order("monthly_price_cents");
+    .select("tier, name, monthly_price_cents, annual_price_cents_per_month").gt("monthly_price_cents", 0).order("monthly_price_cents"); // Free is not sold
   if (error || !plans?.length) throw new Error(`Couldn't read plans table: ${error?.message ?? "empty"}`);
 
   const rows = [];

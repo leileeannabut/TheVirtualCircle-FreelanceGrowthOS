@@ -41,6 +41,7 @@ With your own domain, add both `thevirtualcircle.com` and `app.thevirtualcircle.
 
 ## 4. After the first deploy
 - Supabase → Authentication → URL configuration: add `https://<app host>/auth/callback`.
+- Supabase → SQL editor: run every file in `supabase/migrations` in order, each as its own query (`0008` fails if it is run together with `0007`).
 - Stripe → Webhooks: point an endpoint at `https://<app host>/api/webhooks/stripe`.
 
 - **Sign in with The Virtual Circle** (`lib/portal-login.ts`): apply migration `0005_portal_login.sql`. If this app is not

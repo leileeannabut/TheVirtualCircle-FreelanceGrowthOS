@@ -32,6 +32,7 @@ export async function saveStorefront(storefrontId: string, input: unknown): Prom
   const { data: slug, error } = await supabase.rpc("save_storefront", { p_storefront: storefrontId, p: v });
   if (error) {
     if (error.code === "23505") return { ok: false, error: "That link is taken. Try another.", field: "slug" };
+    if (error.code === "P0001") return { ok: false, error: `${error.message}. Upgrade to publish more.`, field: "is_published" };
     return { ok: false, error: "Couldn't save. Please try again." };
   }
 

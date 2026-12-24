@@ -112,8 +112,8 @@ export function StorefrontEditor(p: Props) {
             <div>
               <p className="font-medium">Your first draft is ready.</p>
               <p className="mt-1 text-navy-900/80">
-                We wrote your headline, bio and three packages from your answers. Check the prices, add a photo, then{" "}
-                <Link href="/dashboard/billing?welcome=1" className="font-medium underline">choose a plan</Link> to go live.
+                We wrote your headline, bio and three packages from your answers. Check the prices, add a photo, then switch on
+                {" "}<strong>Published</strong> below to go live. It&apos;s free.
               </p>
             </div>
           </div>

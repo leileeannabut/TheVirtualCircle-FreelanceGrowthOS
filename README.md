@@ -10,6 +10,7 @@ All-in-one growth engine for virtual assistants: a white-label storefront, a lea
 - **Brand kit (logo, favicon, colours, white-label rules):** [`docs/brand/BRAND.md`](docs/brand/BRAND.md)
 - **Funnel builder schema:** [`supabase/migrations/0002_funnels.sql`](supabase/migrations/0002_funnels.sql)
 - **Onboarding + storefront editor RPCs:** [`0003_onboarding.sql`](supabase/migrations/0003_onboarding.sql), [`0004_storefront_editor.sql`](supabase/migrations/0004_storefront_editor.sql)
+- **Free plan:** [`0007_free_plan_value.sql`](supabase/migrations/0007_free_plan_value.sql), then [`0008_free_plan.sql`](supabase/migrations/0008_free_plan.sql) as a separate query. Check: `scripts/test-free-plan.sql`
 
 ## Run locally
 ```bash

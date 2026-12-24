@@ -8,7 +8,7 @@ fs.writeFileSync(path.join(dir, "package.json"), '{"type":"module"}');
 fs.writeFileSync(path.join(dir, "route.ts"), src);
 fs.writeFileSync(path.join(dir, "next.ts"), "export const NextResponse = { json: (b: unknown, i?: ResponseInit) => Response.json(b, i) }; export type NextRequest = Request;");
 fs.writeFileSync(path.join(dir, "world.ts"), `
-export const W: any = { subs: {}, tables: { workspaces: [{ id: "w1", stripe_customer_id: "cus_1", plan_tier: "starter", subscription_status: "incomplete" }], subscriptions: [], stripe_events: [], stripe_prices: [{ stripe_price_id: "p1", product_kind: "subscription", tier: "growth", interval: "month" }] }, rpc: [], failWorkspace: false };
+export const W: any = { subs: {}, tables: { workspaces: [{ id: "w1", stripe_customer_id: "cus_1", plan_tier: "free", subscription_status: "active" }], subscriptions: [], stripe_events: [], stripe_prices: [{ stripe_price_id: "p1", product_kind: "subscription", tier: "growth", interval: "month" }] }, rpc: [], failWorkspace: false };
 export const stripe: any = { webhooks: { constructEvent: (t: string) => JSON.parse(t) }, subscriptions: { retrieve: async (id: string) => structuredClone(W.subs[id]) } };
 export const createSupabaseAdminClient = (): any => ({ rpc: async (n: string, a: any) => { W.rpc.push([n, a]); return { error: null }; }, from: (t: string) => {
   const f: ((r: any) => boolean)[] = []; let patch: any = null; const rows = () => W.tables[t].filter((r: any) => f.every((x) => x(r)));
@@ -23,6 +23,8 @@ let bad = 0, n = 0; const ok = (c, what) => { console.log((c ? "ok   " : "FAIL "
 const send = async (type, object, id = "evt_" + ++n) => (await POST(new Request("https://x/", { method: "POST", headers: { "stripe-signature": "x" }, body: JSON.stringify({ id, type, data: { object } }) }))).status;
 const sub = (id, status) => (W.subs[id] = { id, status, customer: "cus_1", metadata: {}, cancel_at_period_end: false, trial_end: null, items: { data: [{ price: { id: "p1" }, current_period_start: 1, current_period_end: 2 }] } });
 const ws = W.tables.workspaces[0];
+await send("customer.subscription.created", sub("first", "incomplete")); ok(ws.plan_tier === "free" && ws.subscription_status === "active", "a first payment that has not gone through leaves Free as it was");
+await send("customer.subscription.updated", sub("first", "incomplete_expired"));
 await send("customer.subscription.created", sub("old", "active")); await send("customer.subscription.created", sub("new", "active"));
 await send("customer.subscription.deleted", sub("old", "canceled"));
 ok(ws.subscription_status === "active", "an old subscription ending does not switch off the new one");
@@ -31,7 +33,7 @@ ok(ws.subscription_status === "active", "a late 'created' does not undo 'active'
 W.failWorkspace = true; const r = await send("customer.subscription.updated", sub("new", "past_due"), "evt_retry"); W.failWorkspace = false;
 ok(r === 500 && ws.subscription_status === "active", "a save that fails is not marked done");
 ok((await send("customer.subscription.updated", W.subs.new, "evt_retry")) === 200 && ws.subscription_status === "past_due", "Stripe's retry then saves it");
-await send("customer.subscription.deleted", sub("new", "canceled")); ok(ws.subscription_status === "canceled", "the last subscription ending does switch it off");
+await send("customer.subscription.deleted", sub("new", "canceled")); ok(ws.plan_tier === "free" && ws.subscription_status === "active", "the last subscription ending returns the workspace to Free");
 const topup = { id: "cs_1", mode: "payment", client_reference_id: "w1", customer: "cus_1", amount_total: 1900, metadata: { kind: "credit_topup", credits: "250" } };
 await send("checkout.session.completed", { ...topup, payment_status: "unpaid" }); ok(!W.rpc.length, "an unpaid top-up adds nothing yet");
 await send("checkout.session.async_payment_succeeded", { ...topup, payment_status: "paid" }); ok(W.rpc[0]?.[1].p_credits === 250, "credits arrive when the delayed payment does");

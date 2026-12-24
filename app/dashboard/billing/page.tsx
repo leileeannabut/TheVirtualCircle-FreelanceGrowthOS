@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AlertTriangle, Check, CheckCircle2, CreditCard, Sparkles } from "lucide-react";
 import { requireWorkspace } from "@/lib/dashboard";
-import { PLANS, TOPUP_PACK, type PlanTier } from "@/lib/plans";
+import { FREE_HIGHLIGHTS, hasPaidPlan, PAID_TIERS, PLANS, TOPUP_PACK, type PlanTier } from "@/lib/plans";
 import { formatMoney, formatNumber, cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,8 +11,6 @@ import { openBillingPortal, startCheckout } from "./actions";
 
 export const metadata = { title: "Billing" };
 
-const TIERS: PlanTier[] = ["starter", "growth", "agency"];
-const LIVE = new Set(["active", "trialing", "past_due"]);
 const ERRORS: Record<string, string> = {
   forbidden: "Only workspace owners and admins can change billing.",
   price: "That plan isn't available right now. Run scripts/setup-stripe.mjs or contact support.",
@@ -50,8 +48,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       .eq("workspace_id", workspace.id).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("credit_balances").select("monthly_balance, rollover_balance").eq("workspace_id", workspace.id).maybeSingle(),
   ]);
-  const live = !!ws && LIVE.has(ws.subscription_status);
   const currentTier = (ws?.plan_tier ?? workspace.plan_tier) as PlanTier;
+  const live = !!ws && hasPaidPlan(currentTier, ws.subscription_status);
 
   return (
     <main className="mx-auto max-w-6xl space-y-8 p-6 lg:p-10">
@@ -62,7 +60,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
       {sp.welcome && !live && (
         <Banner tone="indigo" icon={<Sparkles className="size-5" />}>
-          Your storefront draft is ready. Choose a plan to publish it and start finding clients.
+          Your storefront is free to publish. Choose a plan when you want more than the page.
         </Banner>
       )}
       {sp.checkout === "success" && (
@@ -75,6 +73,20 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         <Banner tone="red" icon={<AlertTriangle className="size-5" />}>
           Your last payment failed. Update your card to keep your storefront online.
         </Banner>
+      )}
+
+      {!live && (
+        <section className="rounded-2xl border border-neutral-200 bg-white p-6">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold">Free plan</h2>
+            <Badge tone="green">active</Badge>
+          </div>
+          <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+            {FREE_HIGHLIGHTS.map((f) => (
+              <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden />{f}</li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {live && sub && (
@@ -99,7 +111,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
       <section aria-labelledby="plans">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 id="plans" className="text-lg font-semibold">{live ? "Change plan" : "Choose a plan"}</h2>
+          <h2 id="plans" className="text-lg font-semibold">{live ? "Change plan" : "Upgrade your plan"}</h2>
           <div className="inline-flex rounded-full border border-neutral-200 bg-white p-1 text-sm" role="group" aria-label="Billing interval">
             {(["month", "year"] as const).map((i) => (
               <Link key={i} href={`?interval=${i}${sp.welcome ? "&welcome=1" : ""}`} scroll={false} aria-current={interval === i}
@@ -111,7 +123,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         </div>
 
         <div className="grid gap-4 lg:grid-cols-3">
-          {TIERS.map((t) => {
+          {PAID_TIERS.map((t) => {
             const p = PLANS[t];
             const perMonth = interval === "year" ? p.annualPriceCentsPerMonth : p.monthlyPriceCents;
             const isCurrent = live && currentTier === t;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarCheck, CheckCircle2, ExternalLink, Send, Users } from "lucide-react";
 import { getDashboardOverview, requireWorkspace } from "@/lib/dashboard";
+import { hasPaidPlan } from "@/lib/plans";
 import { formatNumber } from "@/lib/utils";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { CreditBalanceCard } from "@/components/dashboard/credit-balance-card";
@@ -36,6 +37,8 @@ export default async function DashboardPage({ searchParams }: Props) {
   const replyRate = contacted > 0 ? Math.round((replied / contacted) * 100) : 0;
   const firstName = (user.user_metadata?.full_name as string | undefined)?.split(" ")[0];
   const inactive = !["active", "trialing"].includes(data.workspace.subscription_status);
+
+  const paid = hasPaidPlan(data.workspace.plan_tier, data.workspace.subscription_status);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-6 lg:p-8">
@@ -92,11 +95,17 @@ export default async function DashboardPage({ searchParams }: Props) {
       )}
 
       <section className="grid gap-4 lg:grid-cols-3">
-        <CreditBalanceCard credits={data.credits} usage={data.usage} drips={data.drips} />
+        {paid ? <CreditBalanceCard credits={data.credits} usage={data.usage} drips={data.drips} /> : (
+          <div className="flex flex-col items-start justify-center gap-3 rounded-xl border border-neutral-200 bg-white p-6 lg:col-span-2">
+            <h2 className="text-xl font-semibold">You&apos;re on the Free plan</h2>
+            <p className="text-sm text-neutral-600">Your storefront, packages and booking calendar are free. Upgrade to publish funnels that turn visitors into booked calls.</p>
+            <Link href="/dashboard/billing" className="inline-flex h-10 items-center rounded-full bg-navy-900 px-5 text-sm font-medium text-white hover:bg-navy-800">Compare plans</Link>
+          </div>
+        )}
         <ViewsSparkline views={data.views} daily={data.views_daily} />
         <PipelineFunnel pipeline={data.pipeline} valueCents={data.pipeline_value_cents} />
-        <UsageMeters usage={data.usage} plan={data.plan} activeCampaigns={data.active_campaigns}
-                     activeContracts={data.active_contracts} />
+        {paid && <UsageMeters usage={data.usage} plan={data.plan} activeCampaigns={data.active_campaigns}
+                              activeContracts={data.active_contracts} />}
         <ActiveContracts contracts={data.contracts} />
       </section>
     </div>

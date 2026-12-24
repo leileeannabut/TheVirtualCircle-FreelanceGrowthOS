@@ -5,14 +5,13 @@ import { z } from "zod";
 import { requireWorkspace } from "@/lib/dashboard";
 import { appUrl } from "@/lib/hosts";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { hasPaidPlan, PAID_TIERS } from "@/lib/plans";
 import { stripe } from "@/lib/stripe/server";
 
 const checkoutInput = z.object({
-  tier: z.enum(["starter", "growth", "agency"]),
+  tier: z.enum(PAID_TIERS),
   interval: z.enum(["month", "year"]),
 });
-
-const LIVE = ["active", "trialing", "past_due"];
 
 /** Subscribe. Existing subscribers are sent to the portal to switch plans (Stripe pro-rates there). */
 export async function startCheckout(formData: FormData) {
@@ -21,9 +20,9 @@ export async function startCheckout(formData: FormData) {
   if (role !== "owner" && role !== "admin") redirect("/dashboard/billing?error=forbidden");
 
   const { data: ws } = await supabase.from("workspaces")
-    .select("id, stripe_customer_id, subscription_status").eq("id", workspace.id).single();
+    .select("id, stripe_customer_id, subscription_status, plan_tier").eq("id", workspace.id).single();
   if (!ws) redirect("/dashboard/billing?error=workspace");
-  if (ws.stripe_customer_id && LIVE.includes(ws.subscription_status)) return openPortalFor(ws.stripe_customer_id);
+  if (ws.stripe_customer_id && hasPaidPlan(ws.plan_tier, ws.subscription_status)) return openPortalFor(ws.stripe_customer_id);
 
   // stripe_prices is service-role only (it's catalog config, not tenant data).
   const admin = createSupabaseAdminClient();

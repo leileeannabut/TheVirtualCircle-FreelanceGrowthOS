@@ -1,9 +1,9 @@
 /**
- * Plan catalog mirrored from the `plans` table (supabase/migrations/0001_init.sql).
+ * Plan catalog mirrored from the `plans` table (supabase/migrations/0001_init.sql, 0008_free_plan.sql).
  * The DB is the source of truth for enforcement (triggers + RPCs); this copy powers
  * the pricing page, upgrade prompts and UI gating without a round trip.
  */
-export type PlanTier = "starter" | "growth" | "agency";
+export type PlanTier = "free" | "starter" | "growth" | "agency";
 
 export interface PlanEntitlements {
   tier: PlanTier;
@@ -28,6 +28,16 @@ export interface PlanEntitlements {
 }
 
 export const PLANS: Record<PlanTier, PlanEntitlements> = {
+  free: {
+    tier: "free", name: "Free",
+    monthlyPriceCents: 0, annualPriceCentsPerMonth: 0,
+    leadCreditsMonthly: 0, leadChannels: [],
+    emailsMonthly: 0, activeCampaignsLimit: 0,
+    aiGenerationsMonthly: 0, activeContractsLimit: 1, storefrontsLimit: 1,
+    customDomain: false, removePoweredBy: false, clientPortal: false,
+    whiteLabelPortal: false, customSowTemplates: false, connectFeeBps: 150,
+    funnelsLimit: 0, funnelAbTesting: false,
+  },
   starter: {
     tier: "starter", name: "Starter",
     monthlyPriceCents: 3900, annualPriceCentsPerMonth: 3100,
@@ -60,6 +70,22 @@ export const PLANS: Record<PlanTier, PlanEntitlements> = {
   },
 };
 
+/** The plans sold through Stripe. Free has no Stripe price. */
+export const PAID_TIERS = ["starter", "growth", "agency"] as const satisfies readonly PlanTier[];
+
+/** What Free includes, for the pricing cards. List only what works today. */
+export const FREE_HIGHLIGHTS = [
+  "Your own storefront page",
+  "Service packages with your prices",
+  "Booking calendar for discovery calls",
+  "On our domain, with our badge",
+] as const;
+
+/** Has a running Stripe subscription. A Free workspace is "active" too, so the status alone does not say. */
+export function hasPaidPlan(tier: PlanTier, status: string) {
+  return tier !== "free" && ["active", "trialing", "past_due"].includes(status);
+}
+
 /** "Unlimited" AI is fair-use: past this many generations/month we throttle to 1/min. */
 export const AI_FAIR_USE_SOFT_CAP = 1500;
 
@@ -70,5 +96,5 @@ export function applicationFeeCents(amountCents: number, tier: PlanTier) {
 }
 
 export function nextTier(tier: PlanTier): PlanTier | null {
-  return tier === "starter" ? "growth" : tier === "growth" ? "agency" : null;
+  return tier === "free" ? "starter" : tier === "starter" ? "growth" : tier === "growth" ? "agency" : null;
 }

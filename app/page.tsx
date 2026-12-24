@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { appUrl } from "@/lib/hosts";
-import { PLANS, TOPUP_PACK, type PlanTier } from "@/lib/plans";
+import { FREE_HIGHLIGHTS, PAID_TIERS, PLANS, TOPUP_PACK, type PlanTier } from "@/lib/plans";
 import { formatMoney, formatNumber, cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -22,9 +22,10 @@ const FEATURES = [
   { icon: LayoutPanelTop, title: "Client portal", body: "Hours, deliverables, invoices and shared links in one place your clients can log in to." },
 ] as const;
 
-const TIERS: PlanTier[] = ["starter", "growth", "agency"];
+const TIERS: PlanTier[] = ["free", ...PAID_TIERS];
 
-function highlights(t: PlanTier) {
+function highlights(t: PlanTier): readonly string[] {
+  if (t === "free") return FREE_HIGHLIGHTS;
   const p = PLANS[t];
   return [
     `${formatNumber(p.leadCreditsMonthly)} lead credits a month`,
@@ -62,7 +63,7 @@ export default function HomePage() {
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               <a href={signup} className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-semibold text-navy-900 hover:bg-brand-300">
-                Build my storefront <ArrowRight className="size-4" aria-hidden />
+                Start free <ArrowRight className="size-4" aria-hidden />
               </a>
               <a href="#pricing" className="inline-flex h-12 items-center rounded-full border border-white/40 px-6 font-medium text-white hover:bg-white/10">
                 See pricing
@@ -87,8 +88,8 @@ export default function HomePage() {
         <section id="pricing" className="bg-neutral-50 py-20" aria-labelledby="pricing-title">
           <div className="px-6 lg:px-12 2xl:px-20">
             <h2 id="pricing-title" className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">Simple pricing</h2>
-            <p className="mt-4 text-lg font-medium text-neutral-700 sm:text-xl">Save 20% with annual billing. Need more leads? Add {formatNumber(TOPUP_PACK.credits)} credits for {formatMoney(TOPUP_PACK.priceCents)} any time.</p>
-            <div className="mt-10 grid gap-5 lg:grid-cols-3">
+            <p className="mt-4 text-lg font-medium text-neutral-700 sm:text-xl">Start free and upgrade when you need more. Save 20% with annual billing. Need more leads? Add {formatNumber(TOPUP_PACK.credits)} credits for {formatMoney(TOPUP_PACK.priceCents)} any time.</p>
+            <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
               {TIERS.map((t) => {
                 const p = PLANS[t];
                 const popular = t === "growth";
@@ -100,16 +101,16 @@ export default function HomePage() {
                     </div>
                     <p className="mt-4"><span className="text-5xl font-bold tracking-tight lg:text-6xl">{formatMoney(p.monthlyPriceCents)}</span>
                       <span className="text-lg font-medium text-neutral-700"> /month</span></p>
-                    <p className="mt-1 text-base font-medium text-neutral-700">or {formatMoney(p.annualPriceCentsPerMonth)}/month billed yearly</p>
+                    <p className="mt-1 text-base font-medium text-neutral-700">{t === "free" ? "No card needed" : `or ${formatMoney(p.annualPriceCentsPerMonth)}/month billed yearly`}</p>
                     <ul className="mt-5 flex-1 space-y-3 text-lg font-medium">
                       {highlights(t).map((f) => (
                         <li key={f} className="flex gap-2"><Check className="mt-1 size-5 shrink-0 text-brand-700" aria-hidden />{f}</li>
                       ))}
                     </ul>
-                    <a href={`${signup}?plan=${t}`}
+                    <a href={t === "free" ? signup : `${signup}?plan=${t}`}
                        className={cn("mt-6 inline-flex h-12 items-center justify-center rounded-full text-base font-semibold",
                                      popular ? "bg-navy-900 text-white hover:bg-navy-800" : "border border-neutral-300 hover:bg-neutral-50")}>
-                      Start with {p.name}
+                      {t === "free" ? "Start free" : `Start with ${p.name}`}
                     </a>
                   </article>
                 );
