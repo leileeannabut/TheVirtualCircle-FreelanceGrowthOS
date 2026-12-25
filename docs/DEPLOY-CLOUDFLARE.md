@@ -23,8 +23,8 @@ Everything else is read at run time: set those under **Settings → Variables an
 | `NEXT_PUBLIC_ROOT_DOMAIN` | Build | Your address without `https://`, e.g. `thevirtualcircle-freelancegrowthos.<account>.workers.dev` or `thevirtualcircle.com` |
 | `NEXT_PUBLIC_APP_HOST` | Build | Same value as the root domain on a `workers.dev` address (single-address mode). With your own domain: `app.thevirtualcircle.com` |
 | `NEXT_PUBLIC_SITE_URL` | Build | `https://` + the root domain |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Build **and** runtime | From Supabase → Project settings → API |
-| `SUPABASE_SERVICE_ROLE_KEY` | Runtime secret | Supabase service role key |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Build **and** runtime | From Supabase → Project settings → API Keys: the project URL and the **publishable** key (`sb_publishable_…`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Runtime secret | The **secret** key from the same page (`sb_secret_…`) |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PORTAL_CONFIGURATION` | Runtime secret | See `.env.example` |
 | `AI_API_KEY` and the other `AI_*` values | Runtime | Optional. Without a key, onboarding uses template copy |
 
@@ -40,7 +40,8 @@ With your own domain, add both `thevirtualcircle.com` and `app.thevirtualcircle.
 **Settings → Domains & Routes**, set the two variables accordingly and redeploy.
 
 ## 4. After the first deploy
-- Supabase → Authentication → URL configuration: add `https://<app host>/auth/callback`.
+- Supabase → Authentication → URL configuration: set the Site URL to `https://<app host>` and add the redirect address `https://<app host>/auth/**`.
+- Supabase → Authentication → Emails → SMTP: connect an email service. Without it, sign-in links reach only members of your Supabase team.
 - Supabase → SQL editor: run every file in `supabase/migrations` in order, each as its own query (`0008` fails if it is run together with `0007`).
 - Stripe → Webhooks: point an endpoint at `https://<app host>/api/webhooks/stripe`.
 
