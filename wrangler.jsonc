@@ -21,5 +21,8 @@
     // Self-reference used by the adapter; the service name must match "name" above.
     { "binding": "WORKER_SELF_REFERENCE", "service": "thevirtualcircle-freelancegrowthos" }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Cloudflare tries each branch on its own preview address ("wrangler preview"), and needs this block to do it. It is empty on
+  // purpose: a preview gets none of the live site's settings, and no link to the live Worker (WORKER_SELF_REFERENCE).
+  "previews": {}
 }

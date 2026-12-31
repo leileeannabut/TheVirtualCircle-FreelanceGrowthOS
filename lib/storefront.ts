@@ -48,6 +48,7 @@ export interface PublicStorefront {
  */
 export const getPublicStorefront = cache(async (slug: string): Promise<PublicStorefront | null> => {
   if (!/^[a-z0-9-]{3,40}$/i.test(slug)) return null;
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return null; // no database connected yet: "not found", not an error page
   const supabase = createSupabasePublicClient();
   const { data, error } = await supabase.rpc("get_public_storefront", { p_slug: slug.toLowerCase() });
   if (error) throw new Error(`get_public_storefront failed: ${error.message}`);
